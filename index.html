@@ -1,773 +1,2061 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Кубик Рубика - Справочник CFOP (119 формул) и Симулятор</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
-:root {
-  --bg-color: #121212;
-  --card-bg: #1e1e1e;
-  --text-color: #ffffff;
-  --text-secondary: #aaaaaa;
-  --button-color: #007aff;
-  --button-text-color: #ffffff;
-  --border-color: rgba(255, 255, 255, 0.1);
-}
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  margin: 0;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  touch-action: manipulation;
-}
-.container-box {
-  width: 100%;
-  max-width: 520px;
-}
-.view {
-  display: none;
-  width: 100%;
-}
-.view.active {
-  display: flex;
-  flex-direction: column;
-}
-.header {
-  text-align: center;
-  margin-bottom: 20px;
-}
-.header h1 { font-size: 22px; margin: 0 0 6px 0; font-weight: bold; }
-.header p { font-size: 14px; color: var(--text-secondary); margin: 0; }
-.menu-btn {
-  background-color: var(--button-color);
-  color: var(--button-text-color);
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-bottom: 12px;
-  text-align: center;
-  width: 100%;
-}
-.cube-section {
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  background: var(--card-bg);
-  border-radius: 16px;
-  padding: 12px;
-  box-sizing: border-box;
-  border: 1px solid var(--border-color);
-}
-#cubeCanvasContainer {
-  width: 100%;
-  height: 280px;
-  position: relative;
-  margin-bottom: 12px;
-  border-radius: 12px;
-  background: rgba(0,0,0,0.25);
-  overflow: hidden;
-  display: block !important;
-}
-#cubeCanvas {
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  cursor: grab;
-  display: block;
-}
-#cubeCanvas:active { cursor: grabbing; }
-.controls-panel {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.control-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 3px;
-}
-.ctrl-btn {
-  flex: 1;
-  background-color: rgba(255,255,255,0.05);
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 8px 0;
-  font-size: 13px;
-  font-weight: bold;
-  cursor: pointer;
-  text-align: center;
-  user-select: none;
-}
-.ctrl-btn:active { background-color: var(--button-color); }
-.ctrl-btn.spec {
-  background-color: rgba(0, 122, 255, 0.2);
-  color: #4da3ff;
-  border-color: rgba(0, 122, 255, 0.4);
-}
-.list-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  max-height: 70vh;
-  overflow-y: auto;
-  padding-bottom: 20px;
-}
-.case-card {
-  background-color: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 12px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.case-card h3 { font-size: 15px; margin: 0 0 4px 0; color: #4da3ff; font-weight: bold; }
-.case-card p {
-  font-size: 11px;
-  color: var(--text-secondary);
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.back-btn {
-  background: none;
-  border: none;
-  color: var(--button-color);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-bottom: 16px;
-  padding: 0;
-  text-align: left;
-}
-.search-box {
-  width: 100%;
-  padding: 12px;
-  background-color: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  color: var(--text-color);
-  font-size: 14px;
-  margin-bottom: 16px;
-  box-sizing: border-box;
-}
-.detail-card {
-  background-color: var(--card-bg);
-  border-radius: 16px;
-  padding: 20px;
-  border: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.formula-box {
-  background-color: rgba(0,0,0,0.4);
-  border: 1px solid var(--border-color);
-  padding: 12px;
-  border-radius: 8px;
-  font-family: monospace;
-  font-size: 15px;
-  word-break: break-all;
-  line-height: 1.4;
-}
-.copy-btn {
-  background-color: var(--button-color);
-  color: var(--button-text-color);
-  border: none;
-  border-radius: 8px;
-  padding: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rubik's Cube · CFOP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f3ef;
+      --fg: #1d1d1b;
+      --cd: #ffffff;
+      --mu: #66655f;
+      --ac: #2563eb;
+      --bd: #d9d7cf;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme=light]) {
+        --bg: #161618;
+        --fg: #ededeb;
+        --cd: #222226;
+        --mu: #9d9c96;
+        --ac: #6b9bff;
+        --bd: #38383d;
+      }
+    }
+    :root[data-theme=dark] {
+      --bg: #161618;
+      --fg: #ededeb;
+      --cd: #222226;
+      --mu: #9d9c96;
+      --ac: #6b9bff;
+      --bd: #38383d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .card-surface {
+      background: var(--cd);
+      border: 1px solid var(--bd);
+    }
+    .btn-surface {
+      background: var(--cd);
+      border: 1px solid var(--bd);
+      color: var(--fg);
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-surface:active { transform: scale(0.96); }
+    .btn-accent {
+      background: var(--ac);
+      border: 1px solid var(--ac);
+      color: #ffffff;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-accent:active { transform: scale(0.96); }
+    .cv {
+      width: 100%;
+      height: min(62vw, 330px);
+      border-radius: 18px;
+      background: var(--cd);
+      border: 1px solid var(--bd);
+      overflow: hidden;
+      position: relative;
+    }
+    .cv canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+      cursor: grab;
+    }
+    .cv canvas:active { cursor: grabbing; }
+    #nt span {
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: inline-block;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    #nt .cur {
+      background: var(--ac);
+      color: #ffffff;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs { -ms-overflow-style: none; scrollbar-width: none; }
+    .chk-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--bd);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .chk-box.checked {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+    /* WCA Таймер */
+    #timer-pad {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    #timer-pad.holding-wait {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+    }
+    #timer-pad.holding-ready {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.15);
+    }
+    #timer-pad.running {
+      border-color: var(--ac);
+    }
+    /* Экран загрузки */
+    #loader-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #loader-screen.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
 </head>
 <body>
+  <!-- Экран загрузки с разбирающимся и собирающимся 3D кубиком -->
+  <div id="loader-screen">
+    <div id="loader-cv" class="w-48 h-48 sm:w-56 sm:h-56"></div>
+    <p id="loader-text" class="mt-3 text-base font-semibold tracking-tight">Загрузка кубика...</p>
+    <p id="loader-sub" class="text-xs mt-1 opacity-70" style="color: var(--mu)">Подготовка 119 формул CFOP</p>
+  </div>
 
-<div class="container-box">
-  <!-- Main View -->
-  <div id="view-main" class="view active">
-    <div class="header">
-      <h1>🧩 Кубик Рубика</h1>
-      <p>Справочник CFOP (119 формул) и Симулятор</p>
-    </div>
-
-    <button class="menu-btn" onclick="showView('view-cfop')">🧩 Метод CFOP (Фридрих)</button>
-    <button class="menu-btn" onclick="showView('view-4lll')" style="background-color: #2c2c2e; color: #fff;">📗 Метод 4LLL (Упрощенный)</button>
-
-    <div class="cube-section">
-      <div id="cubeCanvasContainer">
-        <canvas id="cubeCanvas"></canvas>
-      </div>
-      <div class="controls-panel" style="margin-top: 10px;">
-        <div class="control-row">
-          <button class="ctrl-btn" onclick="applyMove('R')">R</button>
-          <button class="ctrl-btn" onclick="applyMove('R\'')">R'</button>
-          <button class="ctrl-btn" onclick="applyMove('L')">L</button>
-          <button class="ctrl-btn" onclick="applyMove('L\'')">L'</button>
-          <button class="ctrl-btn" onclick="applyMove('U')">U</button>
-          <button class="ctrl-btn" onclick="applyMove('U\'')">U'</button>
+  <main class="max-w-[720px] mx-auto px-3.5 py-3">
+    <!-- Шапка с заголовком, выбором языка, звуком и общим прогрессом -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+      <h1 id="main-title" class="text-xl font-bold tracking-tight">Кубик Рубика · CFOP</h1>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Кнопка звука и виброотклика -->
+        <button id="sound-toggle" class="px-2.5 py-1.5 rounded-xl card-surface text-xs font-semibold flex items-center gap-1" title="Звук и вибрация">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <!-- Переключатель языков -->
+        <div class="flex items-center rounded-xl p-0.5 card-surface text-xs font-semibold" id="lang-switch">
+          <button data-lang="ru" class="px-2 py-1 rounded-lg transition">RU</button>
+          <button data-lang="en" class="px-2 py-1 rounded-lg transition">EN</button>
+          <button data-lang="es" class="px-2 py-1 rounded-lg transition">ES</button>
         </div>
-        <div class="control-row">
-          <button class="ctrl-btn" onclick="applyMove('D')">D</button>
-          <button class="ctrl-btn" onclick="applyMove('D\'')">D'</button>
-          <button class="ctrl-btn" onclick="applyMove('F')">F</button>
-          <button class="ctrl-btn" onclick="applyMove('F\'')">F'</button>
-          <button class="ctrl-btn" onclick="applyMove('B')">B</button>
-          <button class="ctrl-btn" onclick="applyMove('B\'')">B'</button>
-        </div>
-        <div class="control-row">
-          <button class="ctrl-btn" onclick="applyMove('M')">M</button>
-          <button class="ctrl-btn" onclick="applyMove('M\'')">M'</button>
-          <button class="ctrl-btn" onclick="applyMove('E')">E</button>
-          <button class="ctrl-btn" onclick="applyMove('E\'')">E'</button>
-          <button class="ctrl-btn" onclick="applyMove('S')">S</button>
-          <button class="ctrl-btn" onclick="applyMove('S\'')">S'</button>
-        </div>
-        <div class="control-row special-row">
-          <button class="ctrl-btn spec" onclick="applyMove('x')">x</button>
-          <button class="ctrl-btn spec" onclick="applyMove('x\'')">x'</button>
-          <button class="ctrl-btn spec" onclick="applyMove('y')">y</button>
-          <button class="ctrl-btn spec" onclick="applyMove('y\'')">y'</button>
-          <button class="ctrl-btn spec" onclick="applyMove('z')">z</button>
-          <button class="ctrl-btn spec" onclick="applyMove('z\'')">z'</button>
+        <!-- Общий прогресс -->
+        <div class="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl card-surface">
+          <span class="w-2 h-2 rounded-full bg-green-500"></span>
+          <span id="total-progress">0 / 159</span>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- CFOP Categories View -->
-  <div id="view-cfop" class="view">
-    <button class="back-btn" onclick="showView('view-main')">← На главную</button>
-    <div class="header">
-      <h1>Метод CFOP</h1>
-      <p>Все 119 случаев (F2L: 41, OLL: 57, PLL: 21)</p>
+    <!-- Переключатель режима: Тренажёр + Формулы / WCA Таймер -->
+    <div class="grid grid-cols-2 gap-1.5 my-2.5 p-1 rounded-2xl card-surface">
+      <button id="mode-learn-btn" class="btn-accent py-2 rounded-xl font-semibold text-sm">🧩 Тренажёр и формулы</button>
+      <button id="mode-timer-btn" class="py-2 rounded-xl font-semibold text-sm transition">⏱ WCA Таймер</button>
     </div>
-    <button class="menu-btn" onclick="openCategory('f2l')">F2L (41 случай)</button>
-    <button class="menu-btn" onclick="openCategory('oll')">OLL (57 случаев)</button>
-    <button class="menu-btn" onclick="openCategory('pll')">PLL (21 случай)</button>
-  </div>
 
-  <!-- 4LLL View -->
-  <div id="view-4lll" class="view">
-    <button class="back-btn" onclick="showView('view-main')">← На главную</button>
-    <div class="header">
-      <h1>Упрощенный CFOP (4LLL)</h1>
-      <p>Базовые алгоритмы для быстрой сборки</p>
-    </div>
-    <div id="list-4lll-container" class="list-grid"></div>
-  </div>
-
-  <!-- Algorithms List View -->
-  <div id="view-list" class="view">
-    <button class="back-btn" onclick="showView('view-cfop')">← К списку этапов</button>
-    <input type="text" class="search-box" id="search" placeholder="Поиск алгоритма..." oninput="filterAlgorithms()">
-    <div id="algorithms-list" class="list-grid"></div>
-  </div>
-
-  <!-- Detail View -->
-  <div id="view-detail" class="view">
-    <button class="back-btn" onclick="showView('view-list')">← К списку</button>
-    <div class="detail-card">
-      <h2 id="detail-title" style="margin:0; font-size: 20px;">Название</h2>
-      <p id="detail-desc" style="color: var(--text-secondary); margin:0; font-size: 14px;"></p>
-      <div>
-        <span style="font-size: 13px; color: var(--text-secondary);">Формула (Алгоритм решения):</span>
-        <div class="formula-box" id="detail-formula">R U R'</div>
+    <!-- СЕКЦИЯ WCA ТАЙМЕРА -->
+    <section id="timer-section" class="hidden space-y-3 pb-6">
+      <!-- Текущий WCA Скрамбл -->
+      <div class="card-surface rounded-2xl p-3">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span id="wca-scramble-lbl" class="text-xs font-bold uppercase tracking-wider opacity-60">WCA Скрамбл</span>
+          <div class="flex items-center gap-1.5">
+            <button id="wca-apply-cube" class="btn-surface px-2.5 py-1 rounded-lg text-xs font-semibold">Применить на 3D</button>
+            <button id="wca-new-scramble" class="btn-accent px-2.5 py-1 rounded-lg text-xs font-semibold">Новый</button>
+          </div>
+        </div>
+        <div id="wca-scramble-text" class="font-mono font-bold text-sm sm:text-base leading-relaxed select-all" style="color: var(--ac)"></div>
       </div>
-      <div style="display: flex; gap: 8px;">
-        <button class="copy-btn" onclick="copyFormula()" id="t-copy-btn" style="width: 100%;">Копировать формулу</button>
+
+      <!-- Сенсорная зона старта/стопа таймера -->
+      <div id="timer-pad" class="card-surface rounded-3xl p-6 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer min-h-[210px] sm:min-h-[250px] shadow-xs">
+        <div id="timer-display" class="font-mono font-bold text-5xl sm:text-7xl tracking-tight tabular-nums">0.00</div>
+        <p id="timer-hint" class="text-xs sm:text-sm mt-3 font-medium" style="color: var(--mu)">Удерживай пробел или палец на экране до зелёного сигнала</p>
+        <div id="timer-pb-badge" class="hidden mt-2.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold">🏆 Новый личный рекорд (PB)!</div>
       </div>
+
+      <!-- Статистика PB / Ao5 / Ao12 -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="card-surface rounded-2xl p-3 text-center">
+          <div class="text-xs font-semibold opacity-60">PB (Рекорд)</div>
+          <div id="stat-pb" class="font-mono font-bold text-lg sm:text-xl mt-0.5 text-green-600 dark:text-green-400">—</div>
+        </div>
+        <div class="card-surface rounded-2xl p-3 text-center">
+          <div class="text-xs font-semibold opacity-60">Ao5</div>
+          <div id="stat-ao5" class="font-mono font-bold text-lg sm:text-xl mt-0.5">—</div>
+        </div>
+        <div class="card-surface rounded-2xl p-3 text-center">
+          <div class="text-xs font-semibold opacity-60">Ao12</div>
+          <div id="stat-ao12" class="font-mono font-bold text-lg sm:text-xl mt-0.5">—</div>
+        </div>
+      </div>
+
+      <!-- История сборок -->
+      <div class="card-surface rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span id="history-title" class="text-sm font-bold">Последние сборки</span>
+          <button id="clear-solves-btn" class="text-xs text-red-500 hover:underline font-medium">Очистить</button>
+        </div>
+        <div id="solves-list" class="space-y-1.5 max-h-60 overflow-y-auto text-sm"></div>
+      </div>
+    </section>
+
+    <!-- СЕКЦИЯ 3D ТРЕНАЖЁРА И АЛГОРИТМОВ -->
+    <section id="learn-section">
+      <p id="subtitle-info" class="text-sm mb-3" style="color: var(--mu)">
+        Тяни кубик пальцем — вращаешь вид. Кнопки — повороты слоёв: U верх, D низ, L лево, R право, F перед, B зад; ’ — против часовой стрелки.
+      </p>
+
+      <!-- Главный 3D тренажёр -->
+      <div class="cv" id="c1"></div>
+
+      <!-- Кнопки поворотов слоёв -->
+      <div class="grid grid-cols-6 gap-1.5 my-2.5" id="pad"></div>
+
+      <!-- Кнопки управления симулятором -->
+      <div class="flex gap-1.5">
+        <button class="btn-accent flex-1 py-2.5 rounded-xl font-medium text-sm" id="sc">WCA Скрамбл</button>
+        <button class="btn-surface flex-1 py-2.5 rounded-xl font-medium text-sm" id="rs">Сбросить</button>
+        <button class="btn-surface flex-1 py-2.5 rounded-xl font-medium text-sm" id="vw">Вид</button>
+      </div>
+
+      <!-- Вкладки методов и этапов -->
+      <div class="tabs flex gap-1.5 mt-4 mb-2 overflow-x-auto pb-1" id="tabs"></div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <p class="text-sm" style="color: var(--mu)" id="inf"></p>
+        <span class="text-xs font-semibold shrink-0 px-2 py-0.5 rounded-lg card-surface" id="tab-progress">0 / 41</span>
+      </div>
+
+      <!-- Быстрый поиск и фильтр формул -->
+      <div class="flex gap-2 mb-3">
+        <div class="relative flex-1">
+          <input type="text" id="formula-search" placeholder="Поиск формулы (напр. T-perm, F2L 15, пиф-паф)..." class="w-full pl-9 pr-8 py-2.5 rounded-xl card-surface text-sm outline-none focus:border-blue-500">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 opacity-50 text-sm">🔍</span>
+          <button id="clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs opacity-60 hover:opacity-100 p-1">✕</button>
+        </div>
+        <button id="filter-unlearned" class="btn-surface px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap">Неизученные</button>
+      </div>
+
+      <!-- Список карточек формул -->
+      <div id="ls" class="space-y-2 pb-6"></div>
+    </section>
+  </main>
+
+  <!-- Модальное окно демонстрации алгоритма -->
+  <div id="m" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-3 backdrop-blur-xs">
+    <div class="w-full max-w-[520px] max-h-full overflow-auto rounded-2xl p-3.5 shadow-2xl" style="background: var(--bg); border: 1px solid var(--bd);">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <b id="ttl" class="text-base sm:text-lg"></b>
+        <button id="modal-chk-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold btn-surface">
+          <span id="modal-chk-box" class="chk-box" style="width:18px;height:18px;border-radius:6px"></span>
+          <span id="modal-chk-lbl">Изучено</span>
+        </button>
+      </div>
+
+      <p id="modal-tip" class="hidden text-xs sm:text-sm p-2.5 rounded-xl mb-2 card-surface leading-relaxed" style="color: var(--mu)"></p>
+
+      <div class="cv my-2" id="dc"></div>
+
+      <div id="nt" class="font-mono font-semibold text-base leading-8 p-2 rounded-xl card-surface min-h-[44px]"></div>
+
+      <div class="flex gap-1.5 my-2.5">
+        <button class="btn-surface flex-1 py-2.5 rounded-xl text-base" id="b0" title="В начало">⏮</button>
+        <button class="btn-surface flex-1 py-2.5 rounded-xl text-base" id="b1" title="Шаг назад">◀</button>
+        <button class="btn-accent flex-1 py-2.5 rounded-xl text-base font-bold" id="pl" title="Пуск / Пауза">▶</button>
+        <button class="btn-surface flex-1 py-2.5 rounded-xl text-base" id="b2" title="Шаг вперёд">▶|</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 px-1 my-2">
+        <label id="speed-lbl" class="text-sm shrink-0" style="color: var(--mu)">Скорость</label>
+        <input type="range" id="sp" min="120" max="900" value="420" class="w-full accent-blue-600" style="direction: rtl;">
+      </div>
+
+      <button id="x" class="btn-surface w-full py-2.5 rounded-xl font-medium text-sm mt-1">Закрыть</button>
     </div>
   </div>
-</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-const algorithmsData = {
-  '4lll': [
-    { name: 'Рыбка (Sune)', formula: 'R U R\' U R U2 R\'', desc: { ru: 'Классический алгоритм OLL для ориентации углов' } },
-    { name: 'Зеркальная рыбка (Anti-Sune)', formula: 'R U2 R\' U\' R U\' R\'', desc: { ru: 'Зеркальный вариант рыбки (OLL 26)' } },
-    { name: 'Уголки (Headlights)', formula: 'R2 D R\' U2 R D\' R\' U2 R\'', desc: { ru: 'PLL: перестановка углов' } },
-    { name: 'Блинчики (H-Perm)', formula: 'M2 U M2 U2 M2 U M2', desc: { ru: 'PLL: перестановка ребер крестом' } }
-  ],
-  'f2l': [
-    { name: 'F2L 1', formula: 'R U R\'', desc: { ru: 'Базовая вставка справа' } },
-    { name: 'F2L 2', formula: 'L\' U\' L', desc: { ru: 'Базовая вставка слева' } },
-    { name: 'F2L 3', formula: 'U\' R U\' R\' U R U R\'', desc: { ru: 'Слот в правом заднем углу' } },
-    { name: 'F2L 4', formula: 'R U\' R\' U2 R\' U\' R', desc: { ru: 'Соединенные, верх одинаковый' } },
-    { name: 'F2L 5', formula: 'U R U\' R\'', desc: { ru: 'Соединенные, верх противоположный' } },
-    { name: 'F2L 6', formula: 'U\' R U R\' U2 R U\' R\'', desc: { ru: 'Белый смотрит вверх 1' } },
-    { name: 'F2L 7', formula: 'R U2 R\' U\' R U R\'', desc: { ru: 'Белый смотрит вверх 2' } },
-    { name: 'F2L 8', formula: 'U\' R\' U R U\' R\' U\' R', desc: { ru: 'Белый смотрит вперед' } },
-    { name: 'F2L 9', formula: 'U R U\' R\' U R U\' R\'', desc: { ru: 'Белый смотрит вправо' } },
-    { name: 'F2L 10', formula: 'R U R\' U\' R U R\'', desc: { ru: 'Пара собрана, разделена верхним слоем 1' } },
-    { name: 'F2L 11', formula: 'U\' R U2 R\' U2 R U\' R\'', desc: { ru: 'Пара собрана, разделена верхним слоем 2' } },
-    { name: 'F2L 12', formula: 'R U R\' U\'', desc: { ru: 'Угол в слоте, ребро правильное' } },
-    { name: 'F2L 13', formula: 'R U R\' U\' R U R\' U\' R U R\'', desc: { ru: 'Угол в слоте, ребро перевернутое' } },
-    { name: 'F2L 14', formula: 'R U\' R\' U R U2 R\' U R U\' R\'', desc: { ru: 'Угол перевернут в слоте 1' } },
-    { name: 'F2L 15', formula: 'R U R\' U\' R U\' R\' U R\' U\' R', desc: { ru: 'Угол перевернут в слоте 2' } },
-    { name: 'F2L 16', formula: 'R U2 R\' U\' R U R\'', desc: { ru: 'Угол перевернут в слоте 3' } },
-    { name: 'F2L 17', formula: 'R U R\' U\' R U R\' U\' R\' U R', desc: { ru: 'Ребро перевернуто в слоте' } },
-    { name: 'F2L 18', formula: 'R U\' R\' U R\' U R', desc: { ru: 'Оба в слоте, неправильно' } },
-    { name: 'F2L 19', formula: 'R U R\' U\' R U2 R\' U R U\' R\'', desc: { ru: 'Ребро в неправильном слоте' } },
-    { name: 'F2L 20', formula: 'U\' R U2 R\' U R U\' R\'', desc: { ru: 'Элементы сверху, противоположные' } },
-    { name: 'F2L 21', formula: 'U R\' U2 R U\' R\' U R', desc: { ru: 'Элементы сверху, одинаковые' } },
-    { name: 'F2L 22', formula: 'R\' U R U\' R\' U\' R', desc: { ru: 'Соединенные сзади' } },
-    { name: 'F2L 23', formula: 'U R U2 R\' U2 R U R\'', desc: { ru: 'Соединенные сзади, перевернутые' } },
-    { name: 'F2L 24', formula: 'U\' R U R\' U2 R U R\' U\' R U R\'', desc: { ru: 'Сложный угол 1' } },
-    { name: 'F2L 25', formula: 'R U\' R\' U R U\' R\' U R U\' R\'', desc: { ru: 'Сложный угол 2' } },
-    { name: 'F2L 26', formula: 'U R U\' R\' U\' R U2 R\' U R U\' R\'', desc: { ru: 'Сложный угол 3' } },
-    { name: 'F2L 27', formula: 'R U R\' U2 R U\' R\' U R U R\'', desc: { ru: 'Сложный угол 4' } },
-    { name: 'F2L 28', formula: 'U\' R U R\' U R U\' R\'', desc: { ru: 'Сложный угол 5' } },
-    { name: 'F2L 29', formula: 'R U\' R\' U\' R U R\' U\' R U R\'', desc: { ru: 'Сложный угол 6' } },
-    { name: 'F2L 30', formula: 'U R U\' R\' U2 R U R\' U\' R U R\'', desc: { ru: 'Сложный угол 7' } },
-    { name: 'F2L 31', formula: 'R U2 R\' U R U\' R\'', desc: { ru: 'Сложный угол 8' } },
-    { name: 'F2L 32', formula: 'U\' R U R\' U\' R U2 R\' U R U\' R\'', desc: { ru: 'Сложный угол 9' } },
-    { name: 'F2L 33', formula: 'R U\' R\' U2 R U R\' U\' R U\' R\'', desc: { ru: 'Сложный угол 10' } },
-    { name: 'F2L 34', formula: 'U R U\' R\' U R U2 R\' U R U\' R\'', desc: { ru: 'Сложный угол 11' } },
-    { name: 'F2L 35', formula: 'R U R\' U\' R U2 R\' U2 R U R\'', desc: { ru: 'Сложный угол 12' } },
-    { name: 'F2L 36', formula: 'U\' R U2 R\' U R U\' R\' U R U\' R\'', desc: { ru: 'Сложный угол 13' } },
-    { name: 'F2L 37', formula: 'R U\' R\' U R U2 R\' U\' R U R\'', desc: { ru: 'Сложный угол 14' } },
-    { name: 'F2L 38', formula: 'U R U\' R\' U\' R U R\' U R U\' R\'', desc: { ru: 'Сложный угол 15' } },
-    { name: 'F2L 39', formula: 'R U R\' U\' R U R\' U\' R U\' R\'', desc: { ru: 'Сложный угол 16' } },
-    { name: 'F2L 40', formula: 'U\' R U R\' U2 R U R\' U\' R U\' R\'', desc: { ru: 'Сложный угол 17' } },
-    { name: 'F2L 41', formula: 'R U\' R\' U R U\' R\' U2 R U R\'', desc: { ru: 'Сложный угол 18' } }
-  ],
-  'oll': [
-    { name: 'OLL 1', formula: 'R U2 R2 F R F\' U2 R\' F R F\'', desc: { ru: 'Точка / Крест' } },
-    { name: 'OLL 2', formula: 'F R U R\' U\' F\' f R U R\' U\' f\'', desc: { ru: 'Точечный OLL' } },
-    { name: 'OLL 3', formula: 'f R U R\' U\' f\' U\' F R U R\' U\' F\'', desc: { ru: 'Маленькая молния' } },
-    { name: 'OLL 4', formula: 'f R U R\' U\' f\' U F R U R\' U\' F\'', desc: { ru: 'Уголок' } },
-    { name: 'OLL 5', formula: 'r\' U2 R U R\' U r', desc: { ru: 'Шпала' } },
-    { name: 'OLL 6', formula: 'r U2 R\' U\' R U\' r\'', desc: { ru: 'Глазки' } },
-    { name: 'OLL 7', formula: 'r U R\' U R U2 r2 U\' R U\' R\' U2 r', desc: { ru: 'Вертолет' } },
-    { name: 'OLL 8', formula: 'r\' U\' R U\' R\' U2 r2 U R\' U R U2 r\'', desc: { ru: 'Большой крест' } },
-    { name: 'OLL 9', formula: 'R U R\' U\' R\' F R F\'', desc: { ru: 'Банка' } },
-    { name: 'OLL 10', formula: 'M R U R\' U R U\' r\' U2 r U\' M\'', desc: { ru: 'Волна' } },
-    { name: 'OLL 11', formula: 'r U R\' U\' M\' U R U\' r\'', desc: { ru: 'Двойной угол' } },
-    { name: 'OLL 12', formula: 'M\' R\' U\' R U\' R\' U2 r U\' r\' R2', desc: { ru: 'Пловец' } },
-    { name: 'OLL 13', formula: 'F U R U\' R2 F\' R U R U\' R\'', desc: { ru: 'Труба' } },
-    { name: 'OLL 14', formula: 'R\' F R U R\' F\' R F U\' F\'', desc: { ru: 'Крестовина' } },
-    { name: 'OLL 15', formula: 'r\' U\' r R\' U\' R U r\' U r', desc: { ru: 'Галстук' } },
-    { name: 'OLL 16', formula: 'r U r\' R U R\' U\' r U\' r\'', desc: { ru: 'Самолет' } },
-    { name: 'OLL 17', formula: 'F R\' F\' R2 r\' U R U\' r', desc: { ru: 'Булава' } },
-    { name: 'OLL 18', formula: 'R U2 R2 F R F\' U2 R\' F R F\'', desc: { ru: 'Молния сложная' } },
-    { name: 'OLL 19', formula: 'S R U R\' U\' R\' F R f\'', desc: { ru: 'Линия точек' } },
-    { name: 'OLL 20', formula: 'r U R\' U\' M2 U R U\' R\' U\' M\'', desc: { ru: 'Точка с ушами' } },
-    { name: 'OLL 21', formula: 'F R U R\' U\' R U R\' U\' R U R\' U\' F\'', desc: { ru: 'Восьмерка' } },
-    { name: 'OLL 22', formula: 'R U2 R2 U\' R2 U\' R2 U2 R', desc: { ru: 'Панда' } },
-    { name: 'OLL 23', formula: 'R2 D R\' U2 R D\' R\' U2 R\'', desc: { ru: 'Уголки крестом' } },
-    { name: 'OLL 24', formula: 'r U R\' U R U2 r\'', desc: { ru: 'Крест с углами' } },
-    { name: 'OLL 25', formula: 'r\' U\' R U\' R\' U2 r', desc: { ru: 'Двойная молния' } },
-    { name: 'OLL 26', formula: 'R U2 R\' U\' R U\' R\'', desc: { ru: 'Зеркальная рыбка (Anti-Sune)' } },
-    { name: 'OLL 27', formula: 'R U R\' U R U2 R\'', desc: { ru: 'Рыбка (Sune)' } },
-    { name: 'OLL 28', formula: 'r U R\' U\' r\' R U R U\' R\'', desc: { ru: 'Симметричный OLL' } },
-    { name: 'OLL 29', formula: 'R2 D\' R U2 R\' D R U2 R', desc: { ru: 'Хамелеон' } },
-    { name: 'OLL 30', formula: 'F R\' F\' R U2 R U2 R\' U2 F R\' F\'', desc: { ru: 'Парус' } },
-    { name: 'OLL 31', formula: 'R\' U\' F R U R\' U\' F\' U R', desc: { ru: 'Уголок малый' } },
-    { name: 'OLL 32', formula: 'L U F\' U\' L\' U L F L\'', desc: { ru: 'Ступеньки' } },
-    { name: 'OLL 33', formula: 'R U R\' U\' R\' F R F\'', desc: { ru: 'Кувшин' } },
-    { name: 'OLL 34', formula: 'R U R2 U\' R\' F R U R U\' F\'', desc: { ru: 'Уголок обратный' } },
-    { name: 'OLL 35', formula: 'R U2 R2 F R F\' R U2 R\'', desc: { ru: 'Рыба-меч' } },
-    { name: 'OLL 36', formula: 'L\' U\' L U\' L\' U L U L F\' L\' F', desc: { ru: 'Молния обратная' } },
-    { name: 'OLL 37', formula: 'F R\' F\' R U R U\' R\'', desc: { ru: 'Фигурный OLL' } },
-    { name: 'OLL 38', formula: 'R U R\' U R U\' R\' U\' R\' F R F\'', desc: { ru: 'Квадрат' } },
-    { name: 'OLL 39', formula: 'L F\' L\' U\' L U F U\' L\'', desc: { ru: 'Сложный угол' } },
-    { name: 'OLL 40', formula: 'R\' F R U R\' U\' F\' U R', desc: { ru: 'Обратный угол' } },
-    { name: 'OLL 41', formula: 'R U R\' U R U2 R\' F R U R\' U\' F\'', desc: { ru: 'Двойная рыба' } },
-    { name: 'OLL 42', formula: 'R\' U\' R U\' R\' U2 R F R U R\' U\' F\'', desc: { ru: 'Зеркальная рыба' } },
-    { name: 'OLL 43', formula: 'R\' U\' F\' U F R', desc: { ru: 'Молния двойная' } },
-    { name: 'OLL 44', formula: 'f R U R\' U\' f\'', desc: { ru: 'Линия с ушками' } },
-    { name: 'OLL 45', formula: 'F R U R\' U\' F\'', desc: { ru: 'Простой крест' } },
-    { name: 'OLL 46', formula: 'R\' U\' R\' F R F\' U R', desc: { ru: 'Змейка' } },
-    { name: 'OLL 47', formula: 'R\' U\' R\' F R F\' R U R\'', desc: { ru: 'Малая змейка' } },
-    { name: 'OLL 48', formula: 'F R U R\' U\' R U R\' U\' F\'', desc: { ru: 'Большая змейка' } },
-    { name: 'OLL 49', formula: 'r\' U\' R U\' R\' U2 r2 U\' R\' U\' R U2 r\'', desc: { ru: 'Шлем' } },
-    { name: 'OLL 50', formula: 'r\' U r2 U R2 U R2 U r\'', desc: { ru: 'Обратный шлем' } },
-    { name: 'OLL 51', formula: 'F U R U\' R\' U R U\' R\' F\'', desc: { ru: 'Бумеранг' } },
-    { name: 'OLL 52', formula: 'R U R\' U R U\' B U\' B\' R\'', desc: { ru: 'Танк' } },
-    { name: 'OLL 53', formula: 'r\' U2 R U R\' U\' R U R\' U r', desc: { ru: 'Башня' } },
-    { name: 'OLL 54', formula: 'r U2 R\' U\' R U R\' U\' R U\' r\'', desc: { ru: 'Обратная башня' } },
-    { name: 'OLL 55', formula: 'R\' F R U R U\' R2 F\' R2 U R\' U\' R U R\' U\' R', desc: { ru: 'Финальный OLL 1' } },
-    { name: 'OLL 56', formula: 'r\' U\' r U\' R\' U R U\' R\' U R r\' U r', desc: { ru: 'Финальный OLL 2' } },
-    { name: 'OLL 57', formula: 'R U R\' U\' M\' U R U\' r\'', desc: { ru: 'Финальный OLL 57' } }
-  ],
-  'pll': [
-    { name: 'Ua-Perm', formula: 'R U\' R U R U R U\' R\' U\' R2', desc: { ru: 'U-перестановка a' } },
-    { name: 'Ub-Perm', formula: 'R2 U R U R\' U\' R\' U\' R\' U R\'', desc: { ru: 'U-перестановка b' } },
-    { name: 'Z-Perm', formula: 'M2 U M2 U M U2 M2 U2 M U2', desc: { ru: 'Z-перестановка' } },
-    { name: 'H-Perm', formula: 'M2 U M2 U2 M2 U M2', desc: { ru: 'H-перестановка ребер' } },
-    { name: 'Aa-Perm', formula: 'x R\' U R\' D2 R U\' R\' D2 R2 x\'', desc: { ru: 'Перестановка углов Aa' } },
-    { name: 'Ab-Perm', formula: 'x R2 D2 R U R\' D2 R U\' R x\'', desc: { ru: 'Перестановка углов Ab' } },
-    { name: 'E-Perm', formula: 'x\' R U\' R\' D R U R\' D\' R U R\' D R U\' R\' D\' x', desc: { ru: 'Е-перестановка' } },
-    { name: 'T-Perm', formula: 'R U R\' U\' R\' F R2 U\' R\' U\' R U R\' F\'', desc: { ru: 'Т-перестановка' } },
-    { name: 'F-Perm', formula: 'R\' U\' F R U R\' U\' R\' F\' R2 U\' R\' U\' R U R\' U R2', desc: { ru: 'F-перестановка' } },
-    { name: 'V-Perm', formula: 'R\' U R\' U\' y R\' F\' R2 U\' R\' U R\' F R U\'', desc: { ru: 'V-перестановка' } },
-    { name: 'Y-Perm', formula: 'F R U\' R\' U\' R U R\' F\' R U R\' U\' R\' F R F\'', desc: { ru: 'Y-перестановка' } },
-    { name: 'Ra-Perm', formula: 'R U\' R\' U\' R U R D R\' U\' R D\' R2 U\'', desc: { ru: 'R-перестановка a' } },
-    { name: 'Rb-Perm', formula: 'R\' U2 R U2 R\' F R U R\' U\' R\' F\' R2', desc: { ru: 'R-перестановка b' } },
-    { name: 'Ja-Perm', formula: 'x R2 F R F\' R U2 r\' U r U2 x\'', desc: { ru: 'J-перестановка a' } },
-    { name: 'Jb-Perm', formula: 'R U R\' F\' R U R\' U\' R\' F R2 U\' R\'', desc: { ru: 'J-перестановка b' } },
-    { name: 'Na-Perm', formula: 'R U R\' U R U R\' F R U R\' U\' R\' F\' R2 U\' R\' U2 R U\' R\'', desc: { ru: 'N-перестановка a' } },
-    { name: 'Nb-Perm', formula: 'R\' U R U\' R\' F\' U\' F R U R\' F R\' F\' R U\' R', desc: { ru: 'N-перестановка b' } },
-    { name: 'Ga-Perm', formula: 'R2 U R\' U R\' U\' R U\' R2 U\' D R\' U R D\'', desc: { ru: 'G-перестановка a' } },
-    { name: 'Gb-Perm', formula: 'R\' U\' R U D\' R2 U R\' U R U\' R U\' R2 D', desc: { ru: 'G-перестановка b' } },
-    { name: 'Gc-Perm', formula: 'R2 U\' R U\' R U R\' U R2 U D\' R U\' R\' D', desc: { ru: 'G-перестановка c' } },
-    { name: 'Gd-Perm', formula: 'R U R\' U\' D R2 U\' R U\' R\' U R\' U R2 D\'', desc: { ru: 'G-перестановка d' } }
-  ]
-};
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-let currentCategory = '';
-let currentItemData = null;
+    const $ = id => document.getElementById(id);
 
-let scene, camera, renderer, cubeGroup;
-let isDragging = false;
-let previousMousePosition = { x: 0, y: 0 };
-let cubeRotation = { x: 0.5, y: -0.6 };
-let cubelets = [];
+    // ----------------- ЛОКАЛИЗАЦИЯ (RU / EN / ES) -----------------
+    const I18N = {
+      ru: {
+        loaderText: "Сборка кубика...",
+        loaderSub: "Подготовка алгоритмов и WCA-таймера",
+        title: "Кубик Рубика · CFOP",
+        modeLearn: "🧩 Тренажёр и формулы",
+        modeTimer: "⏱ WCA Таймер",
+        wcaScrambleLbl: "WCA Скрамбл",
+        applyCube: "На 3D кубик",
+        newScramble: "Новый",
+        timerHoldHint: "Удерживай пробел или палец на экране до зелёного сигнала",
+        timerReadyHint: "Отпусти для старта!",
+        timerRunHint: "Нажми пробел или коснись экрана для остановки",
+        newPbBadge: "🏆 Новый личный рекорд (PB)!",
+        historyTitle: "Последние сборки",
+        clearSolves: "Очистить",
+        noSolves: "Пока нет сборок. Сделай первую!",
+        searchPlaceholder: "Поиск (T-perm, F2L 15, пиф-паф, M2)...",
+        filterUnlearned: "Неизученные",
+        filterAll: "Все",
+        emptySearch: "Ничего не найдено по вашему запросу",
+        subtitle: "Тяни кубик пальцем — вращаешь вид. Кнопки — повороты слоёв: U верх, D низ, L лево, R право, F перед, B зад; ’ — против часовой стрелки.",
+        scramble: "WCA Скрамбл",
+        reset: "Сбросить",
+        view: "Вид",
+        learned: "Изучено",
+        speed: "Скорость",
+        close: "Закрыть",
+        markTitle: "Отметить как изученную",
+        tabs: [
+          { n: "Новичок (LBL)", d: "Послойный метод для новичков с понятными пошаговыми подсказками:", p: "Шаг" },
+          { n: "2-Look (EO/CO/CP/EP)", d: "Упрощённый последний слой (15 формул: EO, CO, CP и EP):", p: "2-Look" },
+          { n: "F2L (41)", d: "Первые два слоя — сборка 41 стандартной пары угол-ребро:", p: "Пара" },
+          { n: "OLL (57)", d: "Ориентация верхнего слоя (все 57 классических алгоритмов OLL):", p: "OLL" },
+          { n: "PLL (21)", d: "Перестановка последнего слоя (все 21 классический алгоритм PLL):", p: "PLL" },
+          { n: "Roux", d: "Альтернативный блочный метод Roux: First Block, Second Block, CMLL и L6E:", p: "Roux" },
+          { n: "Слепая (BLD)", d: "Сборка вслепую: система Speffz, рёбра M2 и перестановка углов:", p: "BLD" }
+        ]
+      },
+      en: {
+        loaderText: "Solving cube...",
+        loaderSub: "Preparing algorithms & WCA timer",
+        title: "Rubik's Cube · CFOP",
+        modeLearn: "🧩 Trainer & Algorithms",
+        modeTimer: "⏱ WCA Timer",
+        wcaScrambleLbl: "WCA Scramble",
+        applyCube: "Apply to 3D",
+        newScramble: "New",
+        timerHoldHint: "Hold Spacebar or touch & hold screen until green",
+        timerReadyHint: "Release to start!",
+        timerRunHint: "Press Spacebar or tap screen to stop",
+        newPbBadge: "🏆 New Personal Best (PB)!",
+        historyTitle: "Recent Solves",
+        clearSolves: "Clear",
+        noSolves: "No solves yet. Start your first solve!",
+        searchPlaceholder: "Search (T-perm, F2L 15, sexy move, M2)...",
+        filterUnlearned: "Unlearned",
+        filterAll: "All",
+        emptySearch: "No algorithms match your search",
+        subtitle: "Drag the cube to rotate view. Buttons turn layers: U up, D down, L left, R right, F front, B back; ’ — counter-clockwise.",
+        scramble: "WCA Scramble",
+        reset: "Reset",
+        view: "View",
+        learned: "Learned",
+        speed: "Speed",
+        close: "Close",
+        markTitle: "Mark as learned",
+        tabs: [
+          { n: "Beginner (LBL)", d: "Layer-by-Layer beginner method with easy step-by-step logic:", p: "Step" },
+          { n: "2-Look (EO/CO/CP/EP)", d: "2-Look Last Layer (15 essential algorithms: EO, CO, CP & EP):", p: "2-Look" },
+          { n: "F2L (41)", d: "First Two Layers — 41 standard corner-edge pair cases:", p: "Case" },
+          { n: "OLL (57)", d: "Orientation of Last Layer — all 57 classic OLL algorithms:", p: "OLL" },
+          { n: "PLL (21)", d: "Permutation of Last Layer — all 21 classic PLL algorithms:", p: "PLL" },
+          { n: "Roux", d: "Block-building Roux method: First Block, Second Block, CMLL & L6E:", p: "Roux" },
+          { n: "Blindfolded (BLD)", d: "Blindfolded solving: Speffz lettering, M2 edges & corner swaps:", p: "BLD" }
+        ]
+      },
+      es: {
+        loaderText: "Armando el cubo...",
+        loaderSub: "Preparando algoritmos y cronómetro WCA",
+        title: "Cubo de Rubik · CFOP",
+        modeLearn: "🧩 Entrenador y Algoritmos",
+        modeTimer: "⏱ Cronómetro WCA",
+        wcaScrambleLbl: "Mezcla WCA",
+        applyCube: "Ver en 3D",
+        newScramble: "Nueva",
+        timerHoldHint: "Mantén Espacio o toca la pantalla hasta que se ponga verde",
+        timerReadyHint: "¡Suelta para iniciar!",
+        timerRunHint: "Pulsa Espacio o toca la pantalla para detener",
+        newPbBadge: "🏆 ¡Nuevo récord personal (PB)!",
+        historyTitle: "Tiempos recientes",
+        clearSolves: "Borrar",
+        noSolves: "Aún no hay tiempos. ¡Haz el primero!",
+        searchPlaceholder: "Buscar (T-perm, F2L 15, sexy move, M2)...",
+        filterUnlearned: "Pendientes",
+        filterAll: "Todos",
+        emptySearch: "No se encontraron algoritmos",
+        subtitle: "Arrastra el cubo para girar la vista. Botones giran capas: U arriba, D abajo, L izquierda, R derecha, F frente, B atrás; ’ — antihorario.",
+        scramble: "Mezcla WCA",
+        reset: "Reiniciar",
+        view: "Vista",
+        learned: "Aprendido",
+        speed: "Velocidad",
+        close: "Cerrar",
+        markTitle: "Marcar como aprendido",
+        tabs: [
+          { n: "Principiante (LBL)", d: "Método por capas con explicaciones sencillas paso a paso:", p: "Paso" },
+          { n: "2-Look (EO/CO/CP/EP)", d: "Última capa simplificada (15 algoritmos: EO, CO, CP y EP):", p: "2-Look" },
+          { n: "F2L (41)", d: "Primeras dos capas — 41 casos estándar de esquina y arista:", p: "Caso" },
+          { n: "OLL (57)", d: "Orientación de la última capa — los 57 algoritmos clásicos OLL:", p: "OLL" },
+          { n: "PLL (21)", d: "Permutación de la última capa — los 21 algoritmos clásicos PLL:", p: "PLL" },
+          { n: "Roux", d: "Método Roux por bloques: First Block, Second Block, CMLL y L6E:", p: "Roux" },
+          { n: "A ciegas (BLD)", d: "Resolución a ciegas: esquema Speffz, aristas M2 y esquinas:", p: "BLD" }
+        ]
+      }
+    };
 
-const FACE_COLORS = {
-  U: 0xffffff, // White
-  D: 0xffd500, // Yellow
-  F: 0x0051ba, // Blue
-  B: 0x009e60, // Green
-  L: 0xff5800, // Orange
-  R: 0xc41e3a  // Red
-};
+    // ----------------- ЗВУКОВОЙ ДВИЖОК (ЩЕЛЧОК КУБИКА) И ВИБРАЦИЯ -----------------
+    let soundEnabled = true;
+    let audioCtx = null;
 
-function initCube3D() {
-  const container = document.getElementById('cubeCanvasContainer');
-  const canvas = document.getElementById('cubeCanvas');
-  if (!container || !canvas) return;
+    function triggerFeedback(type = 'turn') {
+      // Тактильный отклик на мобильных устройствах
+      if (soundEnabled && navigator.vibrate) {
+        try {
+          if (type === 'turn') navigator.vibrate(10);
+          else if (type === 'ready') navigator.vibrate(25);
+          else if (type === 'stop') navigator.vibrate([25, 40, 25]);
+        } catch (_) {}
+      }
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
 
-  scene = new THREE.Scene();
-  
-  const width = container.clientWidth || 300;
-  const height = container.clientHeight || 280;
-  
-  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-  camera.position.z = 7.5;
+        const now = audioCtx.currentTime;
+        if (type === 'turn') {
+          // Короткий пластиковый щелчок грани кубика (фильтр шума + низкий импульс)
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.022);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
 
-  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-  renderer.setSize(width, height);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1450 + Math.random() * 250, now);
+          filter.Q.setValueAtTime(2.2, now);
 
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-  scene.add(ambientLight);
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
 
-  const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-  directionalLight.position.set(5, 10, 7);
-  scene.add(directionalLight);
-
-  createRubiksCube();
-
-  canvas.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    previousMousePosition = { x: e.clientX, y: e.clientY };
-  });
-
-  window.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
-    const deltaX = e.clientX - previousMousePosition.x;
-    const deltaY = e.clientY - previousMousePosition.y;
-
-    cubeRotation.y += deltaX * 0.008;
-    cubeRotation.x += deltaY * 0.008;
-
-    if (cubeGroup) {
-      cubeGroup.rotation.x = cubeRotation.x;
-      cubeGroup.rotation.y = cubeRotation.y;
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start(now);
+        } else if (type === 'ready' || type === 'stop') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(type === 'ready' ? 740 : 520, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.085);
+        }
+      } catch (_) {}
     }
 
-    previousMousePosition = { x: e.clientX, y: e.clientY };
-  });
+    // ----------------- ГЕНЕРАТОР ЧЕСТНЫХ WCA СКРАМБЛОВ (20 ХОДОВ) -----------------
+    function generateWCAScramble(len = 20) {
+      const faces = ['U', 'D', 'L', 'R', 'F', 'B'];
+      const axisOf = { U: 0, D: 0, L: 1, R: 1, F: 2, B: 2 };
+      const mods = ['', "'", '2'];
+      const seq = [];
+      let lastFace = '';
+      let secondLastFace = '';
 
-  window.addEventListener('mouseup', () => {
-    isDragging = false;
-  });
+      while (seq.length < len) {
+        const f = faces[Math.floor(Math.random() * 6)];
+        // Правило WCA: нельзя крутить ту же грань дважды подряд и нельзя делать ходы типа R L R на одной оси
+        if (f === lastFace) continue;
+        if (secondLastFace && axisOf[f] === axisOf[lastFace] && f === secondLastFace) continue;
 
-  canvas.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) {
-      isDragging = true;
-      previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }
-  }, { passive: true });
-
-  window.addEventListener('touchmove', (e) => {
-    if (!isDragging || e.touches.length !== 1) return;
-    const deltaX = e.touches[0].clientX - previousMousePosition.x;
-    const deltaY = e.touches[0].clientY - previousMousePosition.y;
-
-    cubeRotation.y += deltaX * 0.008;
-    cubeRotation.x += deltaY * 0.008;
-
-    if (cubeGroup) {
-      cubeGroup.rotation.x = cubeRotation.x;
-      cubeGroup.rotation.y = cubeRotation.y;
+        const m = mods[Math.floor(Math.random() * 3)];
+        seq.push(f + m);
+        secondLastFace = lastFace;
+        lastFace = f;
+      }
+      return seq.join(' ');
     }
 
-    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }, { passive: true });
+    // ----------------- ДВИЖОК 3D КУБИКА РУБИКА -----------------
+    const T = {
+      R: [0, 1, -1], L: [0, -1, 1],
+      U: [1, 1, -1], D: [1, -1, 1],
+      F: [2, 1, -1], B: [2, -1, 1],
+      M: [0, 0, 1],  E: [1, 0, 1],  S: [2, 0, -1],
+      X: [0, 9, -1], Y: [1, 9, -1], Z: [2, 9, -1]
+    };
+    const C = {
+      R: 0xff5800, L: 0xb71234,
+      U: 0xffd500, D: 0xffffff,
+      F: 0x009b48, B: 0x0046ad
+    };
 
-  window.addEventListener('touchend', () => {
-    isDragging = false;
-  });
+    const parse = a => a.trim().split(/\s+/).filter(Boolean);
+    const inv = a => parse(a).reverse().map(m => m[1] === "'" ? m[0] : m[1] === '2' ? m : m + "'").join(' ');
+    const pr = a => a.replace(/'/g, '’');
 
-  animate();
-}
+    class Cube {
+      constructor(el, interactive = true) {
+        this.el = el;
+        this.q = [];
+        this.dur = 300;
+        const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        const cv = r.domElement;
+        r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+        el.appendChild(cv);
 
-function createRubiksCube() {
-  if (cubeGroup) {
-    scene.remove(cubeGroup);
-  }
-  cubeGroup = new THREE.Group();
-  cubelets = [];
+        this.s = new THREE.Scene();
+        this.c = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+        this.c.position.set(5, 4.5, 6.5);
+        this.c.lookAt(0, 0, 0);
 
-  const size = 0.92;
-  const spacing = 0.98;
+        this.s.add(new THREE.AmbientLight(0xffffff, 0.72));
+        const d1 = new THREE.DirectionalLight(0xffffff, 0.5);
+        d1.position.set(4, 7, 8);
+        this.s.add(d1);
+        const d2 = new THREE.DirectionalLight(0xffffff, 0.25);
+        d2.position.set(-5, -4, -6);
+        this.s.add(d2);
 
-  for (let x = -1; x <= 1; x++) {
-    for (let y = -1; y <= 1; y++) {
-      for (let z = -1; z <= 1; z++) {
-        const geometry = new THREE.BoxGeometry(size, size, size);
-        
-        const materials = [
-          new THREE.MeshBasicMaterial({ color: x === 1 ? FACE_COLORS.R : 0x111111 }),
-          new THREE.MeshBasicMaterial({ color: x === -1 ? FACE_COLORS.L : 0x111111 }),
-          new THREE.MeshBasicMaterial({ color: y === 1 ? FACE_COLORS.U : 0x111111 }),
-          new THREE.MeshBasicMaterial({ color: y === -1 ? FACE_COLORS.D : 0x111111 }),
-          new THREE.MeshBasicMaterial({ color: z === 1 ? FACE_COLORS.F : 0x111111 }),
-          new THREE.MeshBasicMaterial({ color: z === -1 ? FACE_COLORS.B : 0x111111 })
-        ];
+        this.root = new THREE.Group();
+        this.s.add(this.root);
+        this.build();
+        this.fit();
 
-        const cubelet = new THREE.Mesh(geometry, materials);
-        cubelet.position.set(x * spacing, y * spacing, z * spacing);
-        
-        cubeGroup.add(cubelet);
-        cubelets.push(cubelet);
+        this.rz = () => this.fit();
+        addEventListener('resize', this.rz);
+
+        if (interactive) {
+          let px, py, dn = 0;
+          cv.onpointerdown = e => {
+            dn = 1; px = e.clientX; py = e.clientY;
+            try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+          };
+          cv.onpointermove = e => {
+            if (!dn) return;
+            this.root.quaternion.premultiply(
+              new THREE.Quaternion().setFromEuler(new THREE.Euler((e.clientY - py) * 0.01, (e.clientX - px) * 0.01, 0))
+            );
+            px = e.clientX; py = e.clientY;
+          };
+          cv.onpointerup = cv.onpointercancel = () => dn = 0;
+        }
+
+        this.on = 1;
+        const lp = () => {
+          if (!this.on) return;
+          if (!this.pause) {
+            this.fit();
+            this.tick();
+            r.render(this.s, this.c);
+          }
+          requestAnimationFrame(lp);
+        };
+        lp();
+      }
+
+      fit() {
+        const w = this.el.clientWidth || 200;
+        const h = this.el.clientHeight || 200;
+        if (this.lastW === w && this.lastH === h) return;
+        this.lastW = w;
+        this.lastH = h;
+        this.r.setSize(w, h, false);
+        this.c.aspect = w / h;
+        this.c.updateProjectionMatrix();
+      }
+
+      build() {
+        if (this.cs) this.cs.forEach(q => q.parent && q.parent.remove(q));
+        if (this.pv) this.root.remove(this.pv);
+        this.pv = this.cur = null;
+        this.q = [];
+        this.cs = [];
+
+        const g = new THREE.BoxGeometry(0.95, 0.95, 0.95);
+        const k = new THREE.MeshLambertMaterial({ color: 0x141416 });
+        for (let x = -1; x < 2; x++) {
+          for (let y = -1; y < 2; y++) {
+            for (let z = -1; z < 2; z++) {
+              const m = [
+                [x > 0, 'R'], [x < 0, 'L'],
+                [y > 0, 'U'], [y < 0, 'D'],
+                [z > 0, 'F'], [z < 0, 'B']
+              ].map(([f, n]) => f ? new THREE.MeshLambertMaterial({ color: C[n] }) : k);
+              const q = new THREE.Mesh(g, m);
+              q.position.set(x, y, z);
+              this.root.add(q);
+              this.cs.push(q);
+            }
+          }
+        }
+      }
+
+      go(a, f) { parse(a).forEach(t => this.q.push([t, f])); }
+      now(a) { parse(a).forEach(t => { this.begin(t); this.end(); }); }
+      busy() { return this.cur || this.q.length; }
+
+      begin(t) {
+        const l = t[0], u = l.toUpperCase(), w = l !== u;
+        const rule = T[u];
+        if (!rule) return;
+        const [a, c, s] = rule;
+        if (c !== 9 && this.onTurnSound) this.onTurnSound();
+        const n = t[1] === "'" ? -1 : t[1] === '2' ? 2 : 1;
+        this.ax = 'xyz'[a];
+        this.tg = s * n * Math.PI / 2;
+        const pv = this.pv = new THREE.Group();
+        this.root.add(pv);
+        this.sel = this.cs.filter(q => {
+          if (c === 9) return true;
+          const p = Math.round(q.position.getComponent(a));
+          return p === c || (w && p === 0);
+        });
+        this.sel.forEach(q => pv.attach(q));
+      }
+
+      end() {
+        if (!this.pv) return;
+        this.pv.rotation[this.ax] = this.tg;
+        this.pv.updateMatrixWorld(true);
+        this.sel.forEach(q => {
+          this.root.attach(q);
+          q.position.set(
+            Math.round(q.position.x),
+            Math.round(q.position.y),
+            Math.round(q.position.z)
+          );
+        });
+        this.root.remove(this.pv);
+        this.pv = this.cur = null;
+      }
+
+      tick() {
+        if (!this.cur) {
+          if (!this.q.length) return;
+          const [t, f] = this.q.shift();
+          this.begin(t);
+          if (!this.pv) return;
+          this.cur = { t: performance.now(), d: f ? 80 : this.dur };
+        }
+        const p = Math.min(1, (performance.now() - this.cur.t) / this.cur.d);
+        const e = p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p);
+        this.pv.rotation[this.ax] = this.tg * e;
+        if (p >= 1) this.end();
+      }
+
+      destroy() {
+        this.on = 0;
+        removeEventListener('resize', this.rz);
+        this.r.dispose();
+        this.r.forceContextLoss();
+        this.r.domElement.remove();
       }
     }
-  }
 
-  cubeGroup.rotation.x = cubeRotation.x;
-  cubeGroup.rotation.y = cubeRotation.y;
-  scene.add(cubeGroup);
-}
+    // ----------------- АНИМИРОВАННЫЙ 3D КУБИК ЭКРАНА ЗАГРУЗКИ -----------------
+    let loaderCube = null;
+    let loaderTimer = null;
+    let loaderHidden = false;
 
-function animate() {
-  requestAnimationFrame(animate);
-  if (renderer && scene && camera) {
-    renderer.render(scene, camera);
-  }
-}
+    function initLoaderCube() {
+      const container = $('loader-cv');
+      if (!container || typeof THREE === 'undefined') return;
+      loaderCube = new Cube(container, false);
+      loaderCube.dur = 170;
 
-function applyMove(moveStr) {
-  if (!cubeGroup) return;
-  const cleanMove = moveStr.trim();
-  const base = cleanMove.replace(/['2]/g, '');
-  const isPrime = cleanMove.includes("'");
-  const isDouble = cleanMove.includes('2');
-  
-  let times = isDouble ? 2 : (isPrime ? 3 : 1);
+      const demoScramble = "R U R' U' F' U F R U2 R'";
+      const demoSolve = inv(demoScramble);
 
-  for (let t = 0; t < times; t++) {
-    if (base === 'x') {
-      const rotAngle = -Math.PI / 2;
-      cubelets.forEach(c => {
-        c.position.applyAxisAngle(new THREE.Vector3(1, 0, 0), rotAngle);
-        c.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), rotAngle);
-        c.position.x = Math.round(c.position.x / 0.98) * 0.98;
-        c.position.y = Math.round(c.position.y / 0.98) * 0.98;
-        c.position.z = Math.round(c.position.z / 0.98) * 0.98;
+      const cycle = () => {
+        if (loaderHidden || !loaderCube) return;
+        if (!loaderCube.busy()) {
+          loaderCube.go(demoScramble);
+          loaderCube.go(demoSolve);
+        }
+        loaderCube.root.rotation.y += 0.015;
+        loaderCube.root.rotation.x = Math.sin(performance.now() * 0.0015) * 0.25;
+        loaderTimer = requestAnimationFrame(cycle);
+      };
+      cycle();
+    }
+
+    function hideLoader() {
+      if (loaderHidden) return;
+      loaderHidden = true;
+      cancelAnimationFrame(loaderTimer);
+      const el = $('loader-screen');
+      if (el) el.classList.add('hidden-loader');
+      setTimeout(() => {
+        if (loaderCube) {
+          loaderCube.destroy();
+          loaderCube = null;
+        }
+      }, 500);
+    }
+
+    initLoaderCube();
+    // Страховочный таймер: экран загрузки гарантированно закроется даже при медленной сети
+    setTimeout(hideLoader, 2400);
+
+    // ----------------- ПОЛНЫЙ НАБОР ФОРМУЛ (НОВИЧОК, 2-LOOK, F2L, OLL, PLL, ROUX, BLD) -----------------
+    const S = [
+      {
+        id: 'beginner',
+        previewType: 'pll',
+        a: [
+          ["1. Правый пиф-паф (база)", "R U R' U'", {
+            ru: "Главное движение для новичков! Повторяй 1–5 раз, чтобы поставить белый угол первого слоя на своё место снизу справа.",
+            en: "The core beginner trigger! Repeat 1–5 times to insert the white bottom-right corner into place.",
+            es: "¡El movimiento básico! Repítelo 1–5 veces para colocar la esquina blanca inferior derecha."
+          }],
+          ["2. Левый пиф-паф", "L' U' L U", {
+            ru: "Зеркальный пиф-паф для левой руки — помогает ставить углы и рёбра в левый слот без лишних перехватов.",
+            en: "Mirror trigger for the left hand — inserts corners and edges into the left slot smoothly.",
+            es: "Movimiento espejo para la mano izquierda: inserta esquinas y aristas en el lado izquierdo."
+          }],
+          ["3. Второй слой: ребро вправо", "U R U' R' U' F' U F", {
+            ru: "Поставь ребро над своим центром по цвету спереди. Если ему нужно направо — отведи его влево (U) и сделай правый + левый пиф-паф.",
+            en: "Match the front edge sticker with its center. To go right: push away (U), do right trigger, rotate and insert.",
+            es: "Alinea la arista con su centro. Para ir a la derecha: aléjala (U) y aplica el intercambio."
+          }],
+          ["4. Второй слой: ребро влево", "U' L' U L U F U' F'", {
+            ru: "Поставь ребро над своим центром. Если ему нужно налево — отведи вправо (U') и вставь в левый слот.",
+            en: "Match the front edge with its center. To go left: push away (U') and insert into the left slot.",
+            es: "Alinea la arista con su centro. Para ir a la izquierda: aléjala (U') e insértala."
+          }],
+          ["5. Жёлтый крест (Палка / Галка)", "F R U R' U' F'", {
+            ru: "Держи жёлтую «галку» на 9 и 12 часов (или «палку» горизонтально) и сделай F + пиф-паф + F'.",
+            en: "Hold the yellow L-shape at 9 & 12 o'clock (or bar horizontally) and do F + sexy move + F'.",
+            es: "Coloca la L amarilla a las 9 y 12 (o la línea horizontal) y haz F + sexy move + F'."
+          }],
+          ["6. Правильный крест (Рыбка)", "R U R' U R U2 R' U", {
+            ru: "Поверни крышу так, чтобы совпали 2 соседних ребра (держи их сзади и справа) и выполни «рыбку».",
+            en: "Align two adjacent top edges (hold them at back & right) and perform Sune to swap the other two.",
+            es: "Alinea dos aristas adyacentes (atrás y derecha) y haz Sune para permutar las otras dos."
+          }],
+          ["7. Расстановка углов (Никита)", "U R U' L' U R' U' L", {
+            ru: "Найди 1 угол, который уже стоит между своими центрами (держи его спереди справа), и крути остальные 3 угла по кругу.",
+            en: "Find 1 corner already in its correct spot (hold front-right) and cycle the remaining 3 corners.",
+            es: "Busca 1 esquina ya en su sitio (adelante-derecha) y rota las otras 3 esquinas."
+          }],
+          ["8. Разворот углов (Финал!)", "R' D' R D", {
+            ru: "Переверни куб жёлтым вниз! Повторяй R' D' R D (2 или 4 раза), пока угол справа снизу не встанет жёлтым вниз, затем крути только D для следующего угла.",
+            en: "Flip yellow to the bottom! Repeat R' D' R D until the bottom-right corner is solved, then turn D only for the next corner.",
+            es: "¡Pon el amarillo abajo! Repite R' D' R D hasta orientar la esquina inferior derecha, luego gira solo D."
+          }]
+        ]
+      },
+      {
+        id: 'twolook',
+        previewType: 'pll',
+        a: [
+          ["EO 1 · Палка (Line)", "F R U R' U' F'", {
+            ru: "Orient Edges (1/2): горизонтальная линия жёлтых рёбер на крыше.",
+            en: "Orient Edges (1/2): horizontal yellow line on top.",
+            es: "Orientar aristas (1/2): línea amarilla horizontal arriba."
+          }],
+          ["EO 2 · Галка (L-Shape)", "f R U R' U' f'", {
+            ru: "Orient Edges (2/2): жёлтый уголок спереди-справа (широкий ход f).",
+            en: "Orient Edges (2/2): yellow L-shape at front-right (wide f move).",
+            es: "Orientar aristas (2/2): forma de L adelante-derecha (giro ancho f)."
+          }],
+          ["CO 1 · Рыбка (Sune)", "R U R' U R U2 R'", {
+            ru: "Orient Corners (1/7): классическая правая «рыбка» — 1 угол смотрит вверх.",
+            en: "Orient Corners (1/7): classic Sune — 1 oriented corner at front-left.",
+            es: "Orientar esquinas (1/7): Sune clásico — 1 esquina orientada adelante-izquierda."
+          }],
+          ["CO 2 · Анти-рыбка (Anti-Sune)", "R U2 R' U' R U' R'", {
+            ru: "Orient Corners (2/7): обратная «рыбка» — 1 угол смотрит вверх спереди-справа.",
+            en: "Orient Corners (2/7): Anti-Sune — 1 oriented corner at front-right.",
+            es: "Orientar esquinas (2/7): Anti-Sune — 1 esquina orientada adelante-derecha."
+          }],
+          ["CO 3 · Ушки (Headlights)", "R2 D' R U2 R' D R U2 R", {
+            ru: "Orient Corners (3/7): две «фары» смотрят вперёд на тебя.",
+            en: "Orient Corners (3/7): two headlights facing front.",
+            es: "Orientar esquinas (3/7): dos faros mirando hacia adelante."
+          }],
+          ["CO 4 · Хамелеон (Chameleon)", "r U R' U' r' F R F'", {
+            ru: "Orient Corners (4/7): два угла смотрят в противоположные стороны (вперёд и назад).",
+            en: "Orient Corners (4/7): two corners facing opposite directions (front & back).",
+            es: "Orientar esquinas (4/7): dos esquinas mirando en direcciones opuestas."
+          }],
+          ["CO 5 · Восьмёрка (Bowtie)", "F' r U R' U' r' F R", {
+            ru: "Orient Corners (5/7): два ориентированных угла стоят по диагонали.",
+            en: "Orient Corners (5/7): two oriented corners placed diagonally.",
+            es: "Orientar esquinas (5/7): dos esquinas orientadas en diagonal."
+          }],
+          ["CO 6 · Двойные ушки (H)", "R U2 R' U' R U R' U' R U' R'", {
+            ru: "Orient Corners (6/7): все 4 угла не ориентированы, «фары» спереди и сзади.",
+            en: "Orient Corners (6/7): no corners oriented, headlights on front and back.",
+            es: "Orientar esquinas (6/7): ninguna esquina orientada, faros adelante y atrás."
+          }],
+          ["CO 7 · Вертолёт (Pi)", "R U2 R2 U' R2 U' R2 U2 R", {
+            ru: "Orient Corners (7/7): «фары» смотрят влево, а два других угла — вперёд и назад.",
+            en: "Orient Corners (7/7): headlights on the left, other two facing front & back.",
+            es: "Orientar esquinas (7/7): faros a la izquierda y dos esquinas adelante/atrás."
+          }],
+          ["CP 1 · Соседние углы (T-perm)", "R U R' U' R' F R2 U' R' U' R U R' F'", {
+            ru: "Permute Corners (1/2): если есть «глаза» (2 одинаковых угла), ставим их слева и делаем T-perm.",
+            en: "Permute Corners (1/2): place matching headlights on the left and execute T-perm.",
+            es: "Permutar esquinas (1/2): pon los faros iguales a la izquierda y haz T-perm."
+          }],
+          ["CP 2 · Диагональ углов (Y-perm)", "F R U' R' U' R U R' F' R U R' U' R' F R F'", {
+            ru: "Permute Corners (2/2): если «глаз» нет ни на одной стороне — меняем углы по диагонали.",
+            en: "Permute Corners (2/2): when no headlights exist on any side, swap corners diagonally.",
+            es: "Permutar esquinas (2/2): sin faros en ningún lado, intercambia esquinas en diagonal."
+          }],
+          ["EP 1 · Крест рёбер (H-perm)", "M2 U M2 U2 M2 U M2", {
+            ru: "Permute Edges (1/4): меняет противоположные рёбра крест-накрест.",
+            en: "Permute Edges (1/4): swaps opposite edges across the top layer.",
+            es: "Permutar aristas (1/4): intercambia aristas opuestas."
+          }],
+          ["EP 2 · Соседние пары (Z-perm)", "M' U M2 U M2 U M' U2 M2", {
+            ru: "Permute Edges (2/4): меняет две пары соседних рёбер (F-R и B-L).",
+            en: "Permute Edges (2/4): swaps two adjacent pairs of edges (F-R and B-L).",
+            es: "Permutar aristas (2/4): intercambia dos pares adyacentes de aristas."
+          }],
+          ["EP 3 · 3 ребра против часовой (Ua)", "R U' R U R U R U' R' U' R2", {
+            ru: "Permute Edges (3/4): собранная сторона сзади, 3 ребра идут против часовой стрелки.",
+            en: "Permute Edges (3/4): solved bar at the back, cycles 3 edges counter-clockwise.",
+            es: "Permutar aristas (3/4): barra resuelta atrás, cicla 3 aristas en sentido antihorario."
+          }],
+          ["EP 4 · 3 ребра по часовой (Ub)", "R2 U R U R' U' R' U' R' U R'", {
+            ru: "Permute Edges (4/4): собранная сторона сзади, 3 ребра идут по часовой стрелке.",
+            en: "Permute Edges (4/4): solved bar at the back, cycles 3 edges clockwise.",
+            es: "Permutar aristas (4/4): barra resuelta atrás, cicla 3 aristas en sentido horario."
+          }]
+        ]
+      },
+      {
+        id: 'f2l',
+        previewType: 'f2l',
+        a: [
+          ["F2L 1", "R U R'"], ["F2L 2", "F' U' F"], ["F2L 3", "F' U F"], ["F2L 4", "R U' R'"],
+          ["F2L 5", "U' R U R' U2 R U' R'"], ["F2L 6", "U F' U' F U2 F' U F"], ["F2L 7", "U' R U2 R' U2 R U' R'"], ["F2L 8", "U F' U2 F U2 F' U F"],
+          ["F2L 9", "U' R U' R' U F' U' F"], ["F2L 10", "U' R U R' U R U R'"], ["F2L 11", "U' R U2 R' U F' U' F"], ["F2L 12", "R' U2 R2 U R2 U R"],
+          ["F2L 13", "U F' U F U' F' U' F"], ["F2L 14", "U' R U' R' U R U R'"], ["F2L 15", "R U R' U2 R U' R' U R U' R'"], ["F2L 16", "R U' R' U2 F' U' F"],
+          ["F2L 17", "R U2 R' U' R U R'"], ["F2L 18", "F' U2 F U F' U' F"], ["F2L 19", "U R U2 R' U R U' R'"], ["F2L 20", "U' F' U2 F U' F' U F"],
+          ["F2L 21", "U2 R U R' U R U' R'"], ["F2L 22", "U2 F' U' F U' F' U F"], ["F2L 23", "U R U' R' U' R U' R' U R U' R'"], ["F2L 24", "F' U F U F' U F U' F' U F"],
+          ["F2L 25", "R' F' R U R U' R' F"], ["F2L 26", "U R U' R' F' U' F"], ["F2L 27", "R U' R' U R U' R'"], ["F2L 28", "R U R' U' F R' F' R"],
+          ["F2L 29", "R' F R F' R' F R F'"], ["F2L 30", "R U R' U' R U R'"], ["F2L 31", "U' R' F R F' R U' R'"], ["F2L 32", "R U R' U' R U R' U' R U R'"],
+          ["F2L 33", "U' R U' R' U2 R U' R'"], ["F2L 34", "U F' U F U2 F' U F"], ["F2L 35", "U' R U R' U F' U' F"], ["F2L 36", "U2 R' F R F' U2 R U R'"],
+          ["F2L 37", "R2 U2 F R2 F' U2 R' U R'"], ["F2L 38", "R U' R' U' R U R' U2 R U' R'"], ["F2L 39", "R U' R' U R U2 R' U R U' R'"], ["F2L 40", "R U' R' F' L' U2 L F"],
+          ["F2L 41", "R U F R U R' U' F' R'"]
+        ]
+      },
+      {
+        id: 'oll',
+        previewType: 'oll',
+        a: [
+          ["OLL 1", "R U2 R2 F R F' U2 R' F R F'"], ["OLL 2", "F R U R' U' F' f R U R' U' f'"], ["OLL 3", "f R U R' U' f' U' F R U R' U' F'"], ["OLL 4", "f R U R' U' f' U F R U R' U' F'"],
+          ["OLL 5", "r' U2 R U R' U r"], ["OLL 6", "r U2 R' U' R U' r'"], ["OLL 7", "r U R' U r U2 r'"], ["OLL 8", "r' U' R U' r' U2 r"],
+          ["OLL 9", "R U R' U' R' F R2 U R' U' F'"], ["OLL 10", "R U R' U R' F R F' R U2 R'"], ["OLL 11", "r' R2 U R' U R U2 R' U M'"], ["OLL 12", "M' R' U' R U' R' U2 R U' M"],
+          ["OLL 13", "F U R U' R2 F' R U R U' R'"], ["OLL 14", "R' F R U R' F' R F U' F'"], ["OLL 15", "l' U' l L' U' L U l' U l"], ["OLL 16", "r U r' R U R' U' r U' r'"],
+          ["OLL 17", "R U R' U R' F R F' U2 R' F R F'"], ["OLL 18", "r U R' U R U2 r2 U' R U' R' U2 r"], ["OLL 19", "r' R U R U R' U' r R2 F R F'"], ["OLL 20", "r U R' U' M2 U R U' R' U' M'"],
+          ["OLL 21", "R U2 R' U' R U R' U' R U' R'"], ["OLL 22", "R U2 R2 U' R2 U' R2 U2 R"], ["OLL 23", "R2 D' R U2 R' D R U2 R"], ["OLL 24", "r U R' U' r' F R F'"],
+          ["OLL 25", "F' r U R' U' r' F R"], ["OLL 26", "R U2 R' U' R U' R'"], ["OLL 27", "R U R' U R U2 R'"], ["OLL 28", "r U R' U' r' R U R U' R'"],
+          ["OLL 29", "R U R' U' R U' R' F' U' F R U R'"], ["OLL 30", "F R' F R2 U' R' U' R U R' F2"], ["OLL 31", "R' U' F U R U' R' F' R"], ["OLL 32", "L U F' U' L' U L F L'"],
+          ["OLL 33", "R U R' U' R' F R F'"], ["OLL 34", "R U R2 U' R' F R U R U' F'"], ["OLL 35", "R U2 R2 F R F' R U2 R'"], ["OLL 36", "L' U' L U' L' U L U L F' L' F"],
+          ["OLL 37", "F R' F' R U R U' R'"], ["OLL 38", "R U R' U R U' R' U' R' F R F'"], ["OLL 39", "L F' L' U' L U F U' L'"], ["OLL 40", "R' F R U R' U' F' U R"],
+          ["OLL 41", "R U R' U R U2 R' F R U R' U' F'"], ["OLL 42", "R' U' R U' R' U2 R F R U R' U' F'"], ["OLL 43", "F' U' L' U L F"], ["OLL 44", "f R U R' U' f'"],
+          ["OLL 45", "F R U R' U' F'"], ["OLL 46", "R' U' R' F R F' U R"], ["OLL 47", "R' U' R' F R F' R' F R F' U R"], ["OLL 48", "F R U R' U' R U R' U' F'"],
+          ["OLL 49", "r U' r2 U r2 U r2 U' r"], ["OLL 50", "r' U r2 U' r2 U' r2 U r'"], ["OLL 51", "f R U R' U' R U R' U' f'"], ["OLL 52", "R U R' U R U' B U' B' R'"],
+          ["OLL 53", "l' U2 L U L' U' L U L' U l"], ["OLL 54", "r U2 R' U' R U R' U' R U' r'"], ["OLL 55", "R' F R U R U' R2 F' R2 U' R' U R U R'"], ["OLL 56", "r' U' r U' R' U R U' R' U R r' U r"],
+          ["OLL 57", "R U R' U' M' U R U' r'"]
+        ]
+      },
+      {
+        id: 'pll',
+        previewType: 'pll',
+        a: [
+          ["Aa", "x R' U R' D2 R U' R' D2 R2 x'"],
+          ["Ab", "x R2 D2 R U R' D2 R U' R x'"],
+          ["E", "x' R U' R' D R U R' D' R U R' D R U' R' D' x"],
+          ["F", "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R"],
+          ["Ga", "R2 U R' U R' U' R U' R2 D U' R' U R D'"],
+          ["Gb", "R' U' R U D' R2 U R' U R U' R U' R2 D"],
+          ["Gc", "R2 U' R U' R U R' U R2 D' U R U' R' D"],
+          ["Gd", "R U R' U' D R2 U' R U' R' U R' U R2 D'"],
+          ["H", "M2 U M2 U2 M2 U M2"],
+          ["Ja", "R' U L' U2 R U' R' U2 R L"],
+          ["Jb", "R U R' F' R U R' U' R' F R2 U' R'"],
+          ["Na", "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'"],
+          ["Nb", "R' U R U' R' F' U' F R U R' F R' F' R U' R"],
+          ["Ra", "R U' R' U' R U R D R' U' R D' R' U2 R'"],
+          ["Rb", "R' U2 R U2 R' F R U R' U' R' F' R2"],
+          ["T", "R U R' U' R' F R2 U' R' U' R U R' F'"],
+          ["Ua", "R U' R U R U R U' R' U' R2"],
+          ["Ub", "R2 U R U R' U' R' U' R' U R'"],
+          ["V", "R' U R' U' y R' F' R2 U' R' U R' F R F"],
+          ["Y", "F R U' R' U' R U R' F' R U R' U' R' F R F'"],
+          ["Z", "M' U M2 U M2 U M' U2 M2"]
+        ]
+      },
+      {
+        id: 'roux',
+        previewType: 'pll',
+        a: [
+          ["1. First Block (Левый блок 1x2x3)", "D' R' U' R2 B2", {
+            ru: "Этап 1 (FB): собираем блок 1×2×3 на левой грани (L) с использованием свободного центра и крыши.",
+            en: "Stage 1 (FB): build a 1×2×3 block on the left face (L) using free M and U moves.",
+            es: "Etapa 1 (FB): construye un bloque 1×2×3 en la cara izquierda (L)."
+          }],
+          ["2. Second Block (Правый блок R-U-M)", "R U R' U' M' U R U' r'", {
+            ru: "Этап 2 (SB): собираем симметричный блок 1×2×3 справа (R), вращая только R, r, U и M.",
+            en: "Stage 2 (SB): build the matching 1×2×3 block on the right (R) using only R, r, U and M.",
+            es: "Etapa 2 (SB): construye el bloque 1×2×3 derecho usando solo R, r, U y M."
+          }],
+          ["3. CMLL · Углы (O-серия / Sune)", "R U R' U R U2 R'", {
+            ru: "Этап 3 (CMLL): ориентируем и расставляем верхние углы за 1 шаг, не обращая внимания на M-слой.",
+            en: "Stage 3 (CMLL): orient and permute top corners in 1 look ignoring the M-slice.",
+            es: "Etapa 3 (CMLL): orienta y permuta las esquinas superiores ignorando la capa M."
+          }],
+          ["4. CMLL · Соседний обмен (J-CMLL)", "R U R' F' R U R' U' R' F R2 U' R'", {
+            ru: "Этап 3 (CMLL): перестановка двух соседних углов сверху с сохранением обоих блоков.",
+            en: "Stage 3 (CMLL): adjacent corner swap while preserving left and right blocks.",
+            es: "Etapa 3 (CMLL): intercambio de esquinas adyacentes conservando los bloques."
+          }],
+          ["5. CMLL · Диагональный обмен (Y-CMLL)", "F R U' R' U' R U R' F' R U R' U' R' F R F'", {
+            ru: "Этап 3 (CMLL): диагональная перестановка углов на крыше.",
+            en: "Stage 3 (CMLL): diagonal corner swap on the top layer.",
+            es: "Etapa 3 (CMLL): intercambio diagonal de esquinas arriba."
+          }],
+          ["6. L6E · Ориентация 6 рёбер (EO)", "M' U M' U' M' U' M'", {
+            ru: "Этап 4a (L6E EO): разворачиваем все 6 оставшихся рёбер в M-слое и на крыше с помощью M' и U.",
+            en: "Stage 4a (L6E EO): orient all 6 remaining edges using only M' and U moves.",
+            es: "Etapa 4a (L6E EO): orienta las 6 aristas restantes usando solo M' y U."
+          }],
+          ["7. L6E · Уши UL/UR (4b)", "M2 U' M2", {
+            ru: "Этап 4b (UL/UR): ставим левое и правое рёбра крыши на свои места и завершаем L6E.",
+            en: "Stage 4b (UL/UR): solve left and right top edges before finishing the M-slice.",
+            es: "Etapa 4b (UL/UR): coloca las aristas superior izquierda y derecha."
+          }],
+          ["8. L6E · Финал M-слоя (Dots / 4c)", "M2 U2 M2 U2", {
+            ru: "Этап 4c (EP): завершающая перестановка последних 4 рёбер среднего слоя.",
+            en: "Stage 4c (EP): final permutation of the last 4 middle-slice edges.",
+            es: "Etapa 4c (EP): permutación final de las últimas 4 aristas de la capa M."
+          }]
+        ]
+      },
+      {
+        id: 'bld',
+        previewType: 'pll',
+        a: [
+          ["Speffz · Схема букв (A-B-C-D)", "M2 U M2 U2 M2 U M2", {
+            ru: "Система Speffz: каждая из 24 наклеек рёбер и углов имеет букву A–X по часовой стрелке (U: A-B-C-D, L: E-F-G-H, F: I-J-K-L, R: M-N-O-P, B: Q-R-S-T, D: U-V-W-X).",
+            en: "Speffz Lettering: stickers are lettered A–X clockwise per face (U: A-D, L: E-H, F: I-L, R: M-P, B: Q-T, D: U-X).",
+            es: "Esquema Speffz: letras A–X en sentido horario por cara (U: A-D, L: E-H, F: I-L, R: M-P, B: Q-T, D: U-X)."
+          }],
+          ["BLD Рёбра · Базовый обмен M2 (Буфер DF → UB)", "M2", {
+            ru: "Метод M2: буфер — нижнее переднее ребро (DF / буква U). Сетап-ходами ставим целевое ребро в слот UB (буква A) и делаем M2.",
+            en: "M2 Edges: buffer is DF (letter U). Set up target sticker to UB (letter A) and execute M2.",
+            es: "Aristas M2: búfer en DF (letra U). Lleva el objetivo a UB (letra A) y ejecuta M2."
+          }],
+          ["BLD Рёбра · Спец-случай FU (Буква I)", "F E R U R' E' R U' R' F' M2", {
+            ru: "Специальный алгоритм M2 для наклейки FU (I), так как она находится прямо в M-слое.",
+            en: "Special M2 algorithm for target sticker FU (I), which sits inside the M-slice.",
+            es: "Algoritmo especial M2 para la pegatina FU (I) situada en la capa M."
+          }],
+          ["BLD Рёбра · Спец-случай BD (Буква W)", "M2 D R' U R' U' R D' R2 U' R U R'", {
+            ru: "Специальный алгоритм M2 для заднего нижнего ребра BD (W) в M-слое.",
+            en: "Special M2 algorithm for back-bottom target sticker BD (W).",
+            es: "Algoritmo especial M2 para la arista trasera inferior BD (W)."
+          }],
+          ["BLD Углы · Old Pochmann Y-perm (Буфер UBL → DFR)", "R U' R' U' R U R' F' R U R' U' R' F R", {
+            ru: "Old Pochmann Corners: буфер — левый дальний угол UBL (A/E/R). Сетап-ходами ставим цель в DFR (V) и делаем модифицированный Y-perm.",
+            en: "Old Pochmann Corners: buffer is UBL (A/E/R). Set up target to DFR (V) and apply modified Y-perm.",
+            es: "Esquinas Old Pochmann: búfer en UBL (A/E/R). Lleva el objetivo a DFR (V) y haz Y-perm modificado."
+          }],
+          ["BLD Паритет (Parity · R-perm)", "R U' R' U' R U R D R' U' R D' R' U2 R'", {
+            ru: "Если число букв в рёбрах и углах нечётное — после рёбер выполняем алгоритм паритета перед сборкой углов.",
+            en: "When letter count for edges and corners is odd, execute Parity after edges before solving corners.",
+            es: "Si el número de letras es impar, ejecuta Paridad después de las aristas."
+          }],
+          ["BLD Ориентация углов (Twist 2 Corners)", "R U R' U R U2 R' L' U' L U' L' U2 L", {
+            ru: "Разворот двух углов на месте (по часовой и против часовой) без перемещения остальных элементов.",
+            en: "Twists two corners in place (CW & CCW) without affecting any other pieces.",
+            es: "Gira dos esquinas en su sitio sin mover el resto del cubo."
+          }],
+          ["BLD Флип 2 рёбер (Flip 2 Edges)", "M' U M' U M' U2 M U M U M U2", {
+            ru: "Переворот двух соседних рёбер на крыше (UF и UB) на месте для завершения слепой сборки.",
+            en: "Flips two adjacent top edges (UF & UB) in place at the end of a blindfolded solve.",
+            es: "Voltea dos aristas adyacentes arriba (UF y UB) en su sitio."
+          }]
+        ]
+      }
+    ];
+
+    const TOTAL_FORMULAS = S.reduce((sum, sec) => sum + sec.a.length, 0);
+
+    // ----------------- ГЕНЕРАТОР МИНИ-СХЕМ (SVG ПРЕВЬЮ ДЛЯ КАЖДОЙ ФОРМУЛЫ) -----------------
+    const HEX_MAP = {
+      U: '#ffd500', D: '#ffffff',
+      F: '#009b48', B: '#0046ad',
+      R: '#ff5800', L: '#b71234',
+      G: '#3f3f46'
+    };
+
+    // Создаёт виртуальные 27 кубиков и прогоняет обратный алгоритм, чтобы получить точные цвета наклеек перед сборкой
+    function getVirtualStickers(alg) {
+      const cubies = [];
+      for (let x = -1; x <= 1; x++) {
+        for (let y = -1; y <= 1; y++) {
+          for (let z = -1; z <= 1; z++) {
+            cubies.push({
+              x, y, z,
+              s: {
+                R: x === 1 ? 'R' : 'G',
+                L: x === -1 ? 'L' : 'G',
+                U: y === 1 ? 'U' : 'G',
+                D: y === -1 ? 'D' : 'G',
+                F: z === 1 ? 'F' : 'G',
+                B: z === -1 ? 'B' : 'G'
+              }
+            });
+          }
+        }
+      }
+
+      // Точное соответствие правой системе координат Three.js (R: -X, U: -Y, F: -Z)
+      const rotOnce = (c, axis, radSign) => {
+        const { x, y, z, s } = c;
+        const ns = { ...s };
+        if (axis === 0) { // Поворот вокруг X (radSign = -1 для R, +1 для L)
+          if (radSign === -1) {
+            c.y = z; c.z = -y;
+            ns.B = s.U; ns.D = s.B; ns.F = s.D; ns.U = s.F;
+          } else {
+            c.y = -z; c.z = y;
+            ns.F = s.U; ns.D = s.F; ns.B = s.D; ns.U = s.B;
+          }
+        } else if (axis === 1) { // Поворот вокруг Y (radSign = -1 для U, +1 для D)
+          if (radSign === -1) {
+            c.x = -z; c.z = x;
+            ns.L = s.F; ns.B = s.L; ns.R = s.B; ns.F = s.R;
+          } else {
+            c.x = z; c.z = -x;
+            ns.R = s.F; ns.B = s.R; ns.L = s.B; ns.F = s.L;
+          }
+        } else if (axis === 2) { // Поворот вокруг Z (radSign = -1 для F, +1 для B)
+          if (radSign === -1) {
+            c.x = y; c.y = -x;
+            ns.R = s.U; ns.D = s.R; ns.L = s.D; ns.U = s.L;
+          } else {
+            c.x = -y; c.y = x;
+            ns.L = s.U; ns.D = s.L; ns.R = s.D; ns.U = s.R;
+          }
+        }
+        c.s = ns;
+      };
+
+      const applyMove = (m) => {
+        const l = m[0], u = l.toUpperCase(), w = l !== u;
+        const rule = T[u];
+        if (!rule) return;
+        const [axis, layer, sign] = rule;
+        const count = m[1] === '2' ? 2 : 1;
+        const radSign = (m[1] === "'" ? -1 : 1) * sign;
+        for (let step = 0; step < count; step++) {
+          for (const c of cubies) {
+            const coord = axis === 0 ? c.x : axis === 1 ? c.y : c.z;
+            if (layer === 9 || coord === layer || (w && coord === 0)) {
+              rotOnce(c, axis, radSign);
+            }
+          }
+        }
+      };
+
+      const moves = parse(inv(alg));
+      for (const m of moves) applyMove(m);
+
+      // Нормализация ориентации центров: жёлтый центр (U) всегда сверху, зелёный (F) — спереди
+      for (let guard = 0; guard < 6; guard++) {
+        const uCenter = cubies.find(c => c.x === 0 && c.y === 1 && c.z === 0);
+        if (uCenter && uCenter.s.U === 'U') break;
+        if (cubies.find(c => c.x === 0 && c.y === -1 && c.z === 0)?.s.D === 'U') applyMove('x2');
+        else if (cubies.find(c => c.x === 0 && c.y === 0 && c.z === 1)?.s.F === 'U') applyMove('x');
+        else if (cubies.find(c => c.x === 0 && c.y === 0 && c.z === -1)?.s.B === 'U') applyMove("x'");
+        else if (cubies.find(c => c.x === 1 && c.y === 0 && c.z === 0)?.s.R === 'U') applyMove("z'");
+        else if (cubies.find(c => c.x === -1 && c.y === 0 && c.z === 0)?.s.L === 'U') applyMove('z');
+      }
+      for (let guard = 0; guard < 4; guard++) {
+        const fCenter = cubies.find(c => c.x === 0 && c.y === 0 && c.z === 1);
+        if (fCenter && fCenter.s.F === 'F') break;
+        applyMove('y');
+      }
+
+      return (x, y, z, face) => {
+        const found = cubies.find(c => c.x === x && c.y === y && c.z === z);
+        return found ? found.s[face] : 'G';
+      };
+    }
+
+    const previewCache = {};
+    function renderCaseSVG(secId, alg) {
+      const cacheKey = `${secId}:${alg}`;
+      if (previewCache[cacheKey]) return previewCache[cacheKey];
+
+      const get = getVirtualStickers(alg);
+      let svg = '';
+
+      // Вспомогательная функция отрисовки стрелки с наконечником
+      const drawArrow = (x1, y1, x2, y2, color, width = 1.6, head = 3.2) => {
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 1) return '';
+        const ux = dx / len, uy = dy / len;
+        // Немного укорачиваем конец, чтобы остриё попало ровно в точку назначения
+        const ex = x2 - ux * 0.8, ey = y2 - uy * 0.8;
+        const bx = ex - ux * head, by = ey - uy * head;
+        const px = -uy * (head * 0.58), py = ux * (head * 0.58);
+        return `
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>
+          <polygon points="${ex.toFixed(1)},${ey.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}" fill="${color}"/>
+        `;
+      };
+
+      if (secId === 'f2l') {
+        // Изометрический 3D-вид спереди-справа-сверху: угол FR (x=1, z=1) смотрит прямо на зрителя
+        const ox = 28, oy = 32, dx = 7.4, dy = 4.2, dz = 7.8;
+        const proj = (x, y, z) => [ox + (x - z) * dx, oy + (x + z) * dy - y * dz];
+        const poly = (pts, col) =>
+          `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${HEX_MAP[col] || '#3f3f46'}" stroke="#18181b" stroke-width="0.95" stroke-linejoin="round"/>`;
+
+        let shapes = '';
+        // Верхняя грань U (y = 1)
+        for (let x = -1; x <= 1; x++) {
+          for (let z = -1; z <= 1; z++) {
+            const col = get(x, 1, z, 'U');
+            const c = col === 'U' ? 'G' : col;
+            shapes += poly([
+              proj(x - 0.5, 1.5, z - 0.5),
+              proj(x + 0.5, 1.5, z - 0.5),
+              proj(x + 0.5, 1.5, z + 0.5),
+              proj(x - 0.5, 1.5, z + 0.5)
+            ], c);
+          }
+        }
+        // Передняя грань F (z = 1)
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            let col = get(x, y, 1, 'F');
+            if (y < 1 && x !== 1) col = col === 'F' ? 'F' : 'G';
+            shapes += poly([
+              proj(x - 0.5, y + 0.5, 1.5),
+              proj(x + 0.5, y + 0.5, 1.5),
+              proj(x + 0.5, y - 0.5, 1.5),
+              proj(x - 0.5, y - 0.5, 1.5)
+            ], col);
+          }
+        }
+        // Правая грань R (x = 1)
+        for (let z = -1; z <= 1; z++) {
+          for (let y = -1; y <= 1; y++) {
+            let col = get(1, y, z, 'R');
+            if (y < 1 && z !== 1) col = col === 'R' ? 'R' : 'G';
+            shapes += poly([
+              proj(1.5, y + 0.5, z + 0.5),
+              proj(1.5, y + 0.5, z - 0.5),
+              proj(1.5, y - 0.5, z - 0.5),
+              proj(1.5, y - 0.5, z + 0.5)
+            ], col);
+          }
+        }
+
+        // Находим позицию белого угла (D) и целевого ребра (F+R) и рисуем стрелки вставки в слот FR
+        const slotCornerPt = proj(1.05, -0.5, 1.05);
+        const slotEdgePt = proj(1.05, 0.0, 1.05);
+        let cornerPt = null, edgePt = null;
+
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              const sU = get(x, y, z, 'U'), sD = get(x, y, z, 'D');
+              const sF = get(x, y, z, 'F'), sB = get(x, y, z, 'B');
+              const sR = get(x, y, z, 'R'), sL = get(x, y, z, 'L');
+              const stickers = [sU, sD, sF, sB, sR, sL].filter(v => v !== 'G');
+              if (stickers.length === 3 && stickers.includes('D') && stickers.includes('F') && stickers.includes('R')) {
+                cornerPt = proj(x === 1 ? 1.15 : x, y === 1 ? 1.5 : y, z === 1 ? 1.15 : z);
+              }
+              if (stickers.length === 2 && stickers.includes('F') && stickers.includes('R')) {
+                edgePt = proj(x === 1 ? 1.15 : x, y === 1 ? 1.5 : y, z === 1 ? 1.15 : z);
+              }
+            }
+          }
+        }
+
+        if (cornerPt && Math.hypot(cornerPt[0] - slotCornerPt[0], cornerPt[1] - slotCornerPt[1]) > 3) {
+          shapes += drawArrow(cornerPt[0], cornerPt[1], slotCornerPt[0], slotCornerPt[1], '#111827', 1.6, 3.2);
+        }
+        if (edgePt && Math.hypot(edgePt[0] - slotEdgePt[0], edgePt[1] - slotEdgePt[1]) > 3) {
+          shapes += drawArrow(edgePt[0], edgePt[1], slotEdgePt[0], slotEdgePt[1], '#dc2626', 1.5, 3.0);
+        }
+
+        svg = `<svg viewBox="0 0 56 56" class="w-14 h-14 shrink-0 rounded-xl bg-zinc-900/10 dark:bg-black/30 p-0.5">${shapes}</svg>`;
+      } else {
+        // Вид сверху (все 57 OLL и все 21 PLL): сетка 3x3 + боковые наклейки + стрелки с наконечниками
+        let els = '';
+        const pad = 9, cell = 12, gap = 1;
+        const centerCoord = (x, z) => [pad + (x + 1) * (cell + gap) + cell / 2, pad + (z + 1) * (cell + gap) + cell / 2];
+
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const x = c - 1, z = r - 1;
+            const raw = get(x, 1, z, 'U');
+            const fill = secId === 'oll' ? (raw === 'U' ? HEX_MAP.U : '#3f3f46') : (HEX_MAP[raw] || '#3f3f46');
+            const px = pad + c * (cell + gap);
+            const py = pad + r * (cell + gap);
+            els += `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" rx="2" fill="${fill}" stroke="#18181b" stroke-width="0.9"/>`;
+          }
+        }
+
+        const sideColor = raw => secId === 'oll' ? (raw === 'U' ? HEX_MAP.U : 'transparent') : (HEX_MAP[raw] || '#3f3f46');
+
+        // Верхняя полоска (B: z = -1)
+        for (let c = 0; c < 3; c++) {
+          const fill = sideColor(get(c - 1, 1, -1, 'B'));
+          if (fill !== 'transparent') {
+            els += `<rect x="${pad + c * (cell + gap)}" y="3.5" width="${cell}" height="4" rx="1.2" fill="${fill}" stroke="#18181b" stroke-width="0.7"/>`;
+          }
+        }
+        // Нижняя полоска (F: z = 1)
+        for (let c = 0; c < 3; c++) {
+          const fill = sideColor(get(c - 1, 1, 1, 'F'));
+          if (fill !== 'transparent') {
+            els += `<rect x="${pad + c * (cell + gap)}" y="48.5" width="${cell}" height="4" rx="1.2" fill="${fill}" stroke="#18181b" stroke-width="0.7"/>`;
+          }
+        }
+        // Левая полоска (L: x = -1)
+        for (let r = 0; r < 3; r++) {
+          const fill = sideColor(get(-1, 1, r - 1, 'L'));
+          if (fill !== 'transparent') {
+            els += `<rect x="3.5" y="${pad + r * (cell + gap)}" width="4" height="${cell}" rx="1.2" fill="${fill}" stroke="#18181b" stroke-width="0.7"/>`;
+          }
+        }
+        // Правая полоска (R: x = 1)
+        for (let r = 0; r < 3; r++) {
+          const fill = sideColor(get(1, 1, r - 1, 'R'));
+          if (fill !== 'transparent') {
+            els += `<rect x="48.5" y="${pad + r * (cell + gap)}" width="4" height="${cell}" rx="1.2" fill="${fill}" stroke="#18181b" stroke-width="0.7"/>`;
+          }
+        }
+
+        // Стрелки разворота наклеек для OLL
+        if (secId === 'oll') {
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const x = c - 1, z = r - 1;
+              if (x === 0 && z === 0) continue;
+              if (get(x, 1, z, 'U') === 'U') continue;
+              const [cx, cy] = centerCoord(x, z);
+              // Определяем, с какой боковой грани жёлтая наклейка поднимается вверх
+              if (z === -1 && get(x, 1, z, 'B') === 'U') {
+                els += drawArrow(cx, 5.5, cx, cy + 2.5, '#ffd500', 1.4, 2.7);
+              } else if (z === 1 && get(x, 1, z, 'F') === 'U') {
+                els += drawArrow(cx, 50.5, cx, cy - 2.5, '#ffd500', 1.4, 2.7);
+              } else if (x === -1 && get(x, 1, z, 'L') === 'U') {
+                els += drawArrow(5.5, cy, cx + 2.5, cy, '#ffd500', 1.4, 2.7);
+              } else if (x === 1 && get(x, 1, z, 'R') === 'U') {
+                els += drawArrow(50.5, cy, cx - 2.5, cy, '#ffd500', 1.4, 2.7);
+              }
+            }
+          }
+        }
+
+        // Стрелки перемещения углов и рёбер для всех 21 PLL
+        if (secId === 'pll') {
+          const corners = [
+            { x: -1, z: -1, expect: 'BL' },
+            { x: 1, z: -1, expect: 'BR' },
+            { x: 1, z: 1, expect: 'FR' },
+            { x: -1, z: 1, expect: 'FL' }
+          ];
+          const edges = [
+            { x: 0, z: -1, expect: 'B' },
+            { x: 1, z: 0, expect: 'R' },
+            { x: 0, z: 1, expect: 'F' },
+            { x: -1, z: 0, expect: 'L' }
+          ];
+
+          for (const cr of corners) {
+            const f1 = cr.z === -1 ? get(cr.x, 1, cr.z, 'B') : get(cr.x, 1, cr.z, 'F');
+            const f2 = cr.x === -1 ? get(cr.x, 1, cr.z, 'L') : get(cr.x, 1, cr.z, 'R');
+            const sig = [f1, f2].sort().join('');
+            const target = corners.find(t => t.expect.split('').sort().join('') === sig);
+            if (target && (target.x !== cr.x || target.z !== cr.z)) {
+              const [x1, y1] = centerCoord(cr.x, cr.z);
+              const [x2, y2] = centerCoord(target.x, target.z);
+              // Небольшое смещение вбок, чтобы встречные стрелки при обмене пары (2-swap) не сливались в одну линию
+              const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+              const offX = (-dy / len) * 1.4, offY = (dx / len) * 1.4;
+              els += drawArrow(x1 + offX, y1 + offY, x2 + offX, y2 + offY, '#111827', 1.65, 3.3);
+            }
+          }
+          for (const ed of edges) {
+            const sig = ed.z === -1 ? get(0, 1, -1, 'B') : ed.z === 1 ? get(0, 1, 1, 'F') : ed.x === 1 ? get(1, 1, 0, 'R') : get(-1, 1, 0, 'L');
+            const target = edges.find(t => t.expect === sig);
+            if (target && (target.x !== ed.x || target.z !== ed.z)) {
+              const [x1, y1] = centerCoord(ed.x, ed.z);
+              const [x2, y2] = centerCoord(target.x, target.z);
+              const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+              const offX = (-dy / len) * 1.4, offY = (dx / len) * 1.4;
+              els += drawArrow(x1 + offX, y1 + offY, x2 + offX, y2 + offY, '#dc2626', 1.6, 3.2);
+            }
+          }
+        }
+
+        svg = `<svg viewBox="0 0 56 56" class="w-14 h-14 shrink-0 rounded-xl bg-zinc-900/10 dark:bg-black/30 p-0.5">${els}</svg>`;
+      }
+
+      previewCache[cacheKey] = svg;
+      return svg;
+    }
+
+    // ----------------- СОСТОЯНИЕ И ОБЛАЧНОЕ СОХРАНЕНИЕ -----------------
+    let lang = 'ru';
+    let cur = 0;
+    let learnedMap = {};
+    let moveHistory = "";
+    let searchQuery = "";
+    let onlyUnlearned = false;
+    let activeMode = 'learn'; // 'learn' | 'timer'
+
+    let currentModalKey = null;
+    let currentModalTitle = "";
+    let currentModalAlg = "";
+    let currentModalTip = null;
+
+    let D = null, A = "", toks = [], pos = 0, auto = 0;
+
+    // ----------------- СОСТОЯНИЕ И ЛОГИКА WCA ТАЙМЕРА -----------------
+    let currentScramble = generateWCAScramble();
+    let solves = []; // [{ id, time, scramble, date }]
+    let timerState = 'idle'; // 'idle' | 'holding' | 'ready' | 'running'
+    let holdTimeout = null;
+    let timerStart = 0;
+    let timerRaf = null;
+    let lastSolveIsPb = false;
+
+    function formatTime(ms) {
+      if (ms == null || isNaN(ms)) return '—';
+      const totalSec = ms / 1000;
+      const mins = Math.floor(totalSec / 60);
+      const secs = (totalSec % 60).toFixed(2);
+      return mins > 0 ? `${mins}:${secs.padStart(5, '0')}` : secs;
+    }
+
+    function calcAoN(n) {
+      if (solves.length < n) return null;
+      const slice = solves.slice(0, n).map(s => s.time).sort((a, b) => a - b);
+      // Отбрасываем лучший и худший результат по правилам WCA
+      const trimmed = slice.slice(1, -1);
+      return trimmed.reduce((sum, v) => sum + v, 0) / trimmed.length;
+    }
+
+    function renderTimerStats() {
+      const t = I18N[lang];
+      $('wca-scramble-text').textContent = currentScramble;
+      const pb = solves.length ? Math.min(...solves.map(s => s.time)) : null;
+      $('stat-pb').textContent = formatTime(pb);
+      $('stat-ao5').textContent = formatTime(calcAoN(5));
+      $('stat-ao12').textContent = formatTime(calcAoN(12));
+
+      if (!solves.length) {
+        $('solves-list').innerHTML = `<div class="text-xs opacity-60 py-3 text-center">${t.noSolves}</div>`;
+        return;
+      }
+
+      $('solves-list').innerHTML = solves.slice(0, 30).map((s, idx) => {
+        const isPb = s.time === pb;
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-black/5 dark:bg-white/5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs opacity-50 font-mono w-6">#${solves.length - idx}</span>
+              <span class="font-mono font-bold ${isPb ? 'text-green-600 dark:text-green-400' : ''}">${formatTime(s.time)}</span>
+              ${isPb ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-green-500/20 text-green-600 dark:text-green-400 font-bold">PB</span>' : ''}
+            </div>
+            <span class="text-[11px] font-mono opacity-60 truncate max-w-[55%]">${s.scramble}</span>
+            <button data-del-solve="${s.id}" class="text-xs opacity-50 hover:opacity-100 hover:text-red-500 px-1" title="Удалить">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startTimerHold() {
+      if (timerState === 'running') {
+        stopTimer();
+        return;
+      }
+      if (timerState !== 'idle') return;
+      timerState = 'holding';
+      $('timer-pad').classList.add('holding-wait');
+      $('timer-pb-badge').classList.add('hidden');
+      holdTimeout = setTimeout(() => {
+        if (timerState === 'holding') {
+          timerState = 'ready';
+          $('timer-pad').classList.remove('holding-wait');
+          $('timer-pad').classList.add('holding-ready');
+          $('timer-hint').textContent = I18N[lang].timerReadyHint;
+          triggerFeedback('ready');
+        }
+      }, 300);
+    }
+
+    function releaseTimerHold() {
+      clearTimeout(holdTimeout);
+      if (timerState === 'holding') {
+        timerState = 'idle';
+        $('timer-pad').classList.remove('holding-wait');
+        $('timer-hint').textContent = I18N[lang].timerHoldHint;
+      } else if (timerState === 'ready') {
+        timerState = 'running';
+        $('timer-pad').classList.remove('holding-ready');
+        $('timer-pad').classList.add('running');
+        $('timer-hint').textContent = I18N[lang].timerRunHint;
+        timerStart = performance.now();
+        const tickTimer = () => {
+          if (timerState !== 'running') return;
+          $('timer-display').textContent = formatTime(performance.now() - timerStart);
+          timerRaf = requestAnimationFrame(tickTimer);
+        };
+        tickTimer();
+      }
+    }
+
+    function stopTimer() {
+      if (timerState !== 'running') return;
+      cancelAnimationFrame(timerRaf);
+      const elapsed = Math.round(performance.now() - timerStart);
+      timerState = 'idle';
+      $('timer-pad').classList.remove('running');
+      $('timer-display').textContent = formatTime(elapsed);
+      $('timer-hint').textContent = I18N[lang].timerHoldHint;
+      triggerFeedback('stop');
+
+      const prevPb = solves.length ? Math.min(...solves.map(s => s.time)) : Infinity;
+      lastSolveIsPb = elapsed < prevPb;
+      if (lastSolveIsPb) {
+        $('timer-pb-badge').textContent = I18N[lang].newPbBadge;
+        $('timer-pb-badge').classList.remove('hidden');
+      }
+
+      solves.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        time: elapsed,
+        scramble: currentScramble,
+        date: Date.now()
       });
-      continue;
-    } else if (base === 'y') {
-      const rotAngle = -Math.PI / 2;
-      cubelets.forEach(c => {
-        c.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotAngle);
-        c.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), rotAngle);
-        c.position.x = Math.round(c.position.x / 0.98) * 0.98;
-        c.position.y = Math.round(c.position.y / 0.98) * 0.98;
-        c.position.z = Math.round(c.position.z / 0.98) * 0.98;
-      });
-      continue;
-    } else if (base === 'z') {
-      const rotAngle = -Math.PI / 2;
-      cubelets.forEach(c => {
-        c.position.applyAxisAngle(new THREE.Vector3(0, 0, 1), rotAngle);
-        c.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), rotAngle);
-        c.position.x = Math.round(c.position.x / 0.98) * 0.98;
-        c.position.y = Math.round(c.position.y / 0.98) * 0.98;
-        c.position.z = Math.round(c.position.z / 0.98) * 0.98;
-      });
-      continue;
+      if (solves.length > 200) solves = solves.slice(0, 200);
+
+      currentScramble = generateWCAScramble();
+      renderTimerStats();
+      saveState();
     }
 
-    cubelets.forEach(c => {
-      const pos = c.position;
-      let rx = Math.round(pos.x / 0.98);
-      let ry = Math.round(pos.y / 0.98);
-      let rz = Math.round(pos.z / 0.98);
+    // Инициализация главного кубика
+    const P = new Cube($('c1'));
+    P.onTurnSound = () => triggerFeedback('turn');
+    const mv = ["U", "D", "L", "R", "F", "B"];
+    $('pad').innerHTML = [...mv, ...mv.map(m => m + "'")]
+      .map(m => `<button class="btn-surface py-2.5 rounded-xl font-mono font-semibold text-sm" data-m="${m}">${pr(m)}</button>`)
+      .join('');
 
-      let match = false;
-      let axis = new THREE.Vector3(0, 0, 0);
-      let angle = -Math.PI / 2;
+    // Инициализация Firebase / Firestore
+    let db = null, auth = null, currentUser = null, userDocRef = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
-      if (base === 'R' && rx === 1) { match = true; axis.set(1, 0, 0); angle = -Math.PI / 2; }
-      else if (base === 'L' && rx === -1) { match = true; axis.set(1, 0, 0); angle = Math.PI / 2; }
-      else if (base === 'U' && ry === 1) { match = true; axis.set(0, 1, 0); angle = -Math.PI / 2; }
-      else if (base === 'D' && ry === -1) { match = true; axis.set(0, 1, 0); angle = Math.PI / 2; }
-      else if (base === 'F' && rz === 1) { match = true; axis.set(0, 0, 1); angle = -Math.PI / 2; }
-      else if (base === 'B' && rz === -1) { match = true; axis.set(0, 0, 1); angle = Math.PI / 2; }
-      
-      else if (base === 'M' && rx === 0) { match = true; axis.set(1, 0, 0); angle = Math.PI / 2; }
-      else if (base === 'E' && ry === 0) { match = true; axis.set(0, 1, 0); angle = Math.PI / 2; }
-      else if (base === 'S' && rz === 0) { match = true; axis.set(0, 0, 1); angle = -Math.PI / 2; }
+    let saveTimer = null;
+    let isSaving = false;
 
-      else if (base === 'u') {
-        if (ry === 1 || ry === 0) { match = true; axis.set(0, 1, 0); angle = -Math.PI / 2; }
+    function saveState() {
+      if (!currentUser || !userDocRef) return;
+      isSaving = true;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          await setDoc(userDocRef, {
+            learned: learnedMap,
+            activeTab: cur,
+            lang: lang,
+            sound: soundEnabled,
+            speed: +$('sp').value,
+            cubeHistory: moveHistory,
+            solves: solves,
+            updatedAt: Date.now()
+          });
+        } catch (e) {
+          console.error("Save error:", e);
+        } finally {
+          setTimeout(() => { isSaving = false; }, 350);
+        }
+      }, 150);
+    }
+
+    async function initCloudStorage() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          setTimeout(hideLoader, 900);
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          currentUser = user;
+          userDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'cfop_progress', 'state');
+
+          let initialDone = false;
+          onSnapshot(userDocRef, (snap) => {
+            if (!initialDone) {
+              initialDone = true;
+              setTimeout(hideLoader, 650);
+            }
+            if (!snap.exists() || isSaving) return;
+            const data = snap.data();
+
+            if (data.lang && I18N[data.lang]) {
+              lang = data.lang;
+              document.documentElement.lang = lang;
+            }
+            if (typeof data.sound === 'boolean') {
+              soundEnabled = data.sound;
+              $('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            }
+            if (data.learned && typeof data.learned === 'object') {
+              learnedMap = data.learned;
+            } else {
+              learnedMap = {};
+            }
+            if (Array.isArray(data.solves)) {
+              solves = data.solves;
+            }
+            if (typeof data.speed === 'number') {
+              $('sp').value = data.speed;
+            }
+            if (typeof data.cubeHistory === 'string' && data.cubeHistory !== moveHistory) {
+              moveHistory = data.cubeHistory;
+              P.build();
+              if (moveHistory) P.now(moveHistory);
+            }
+            if (typeof data.activeTab === 'number' && S[data.activeTab]) {
+              cur = data.activeTab;
+            }
+            applyLanguage();
+            renderTimerStats();
+            updateModalCheckUI();
+          }, (err) => {
+            console.error("Snapshot error:", err);
+            hideLoader();
+          });
+        });
+      } catch (err) {
+        console.error("Cloud init error:", err);
+        setTimeout(hideLoader, 800);
       }
-      else if (base === 'd') {
-        if (ry === -1 || ry === 0) { match = true; axis.set(0, 1, 0); angle = Math.PI / 2; }
+    }
+
+    // ----------------- ЛОКАЛИЗАЦИЯ И РЕНДЕР UI -----------------
+    function getFormulaTitle(secIdx, itemIdx) {
+      const t = I18N[lang];
+      const rawName = S[secIdx].a[itemIdx][0];
+      if (S[secIdx].id === 'f2l') {
+        return `${t.tabs[secIdx].p} ${itemIdx + 1}`;
       }
-      else if (base === 'r') {
-        if (rx === 1 || rx === 0) { match = true; axis.set(1, 0, 0); angle = -Math.PI / 2; }
+      return rawName;
+    }
+
+    function getFormulaTip(secIdx, itemIdx) {
+      const tipObj = S[secIdx].a[itemIdx][2];
+      if (!tipObj) return null;
+      return tipObj[lang] || tipObj.ru || null;
+    }
+
+    function applyLanguage() {
+      const t = I18N[lang];
+      $('loader-text').textContent = t.loaderText;
+      $('loader-sub').textContent = t.loaderSub;
+      $('main-title').textContent = t.title;
+      $('mode-learn-btn').textContent = t.modeLearn;
+      $('mode-timer-btn').textContent = t.modeTimer;
+      $('wca-scramble-lbl').textContent = t.wcaScrambleLbl;
+      $('wca-apply-cube').textContent = t.applyCube;
+      $('wca-new-scramble').textContent = t.newScramble;
+      $('timer-hint').textContent = t.timerHoldHint;
+      $('history-title').textContent = t.historyTitle;
+      $('clear-solves-btn').textContent = t.clearSolves;
+      $('formula-search').placeholder = t.searchPlaceholder;
+      $('filter-unlearned').textContent = onlyUnlearned ? t.filterAll : t.filterUnlearned;
+      $('subtitle-info').textContent = t.subtitle;
+      $('sc').textContent = t.scramble;
+      $('rs').textContent = t.reset;
+      $('vw').textContent = t.view;
+      $('modal-chk-lbl').textContent = t.learned;
+      $('speed-lbl').textContent = t.speed;
+      $('x').textContent = t.close;
+
+      [...$('lang-switch').querySelectorAll('button')].forEach(btn => {
+        if (btn.dataset.lang === lang) {
+          btn.classList.add('btn-accent');
+        } else {
+          btn.classList.remove('btn-accent');
+        }
+      });
+
+      if (currentModalKey && currentModalTitle) {
+        $('ttl').textContent = currentModalTitle;
       }
-      else if (base === 'l') {
-        if (rx === -1 || rx === 0) { match = true; axis.set(1, 0, 0); angle = Math.PI / 2; }
+      show(cur, false);
+      renderTimerStats();
+    }
+
+    $('sound-toggle').onclick = () => {
+      soundEnabled = !soundEnabled;
+      $('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) triggerFeedback('turn');
+      saveState();
+    };
+
+    function switchMode(mode) {
+      activeMode = mode;
+      if (mode === 'learn') {
+        $('learn-section').classList.remove('hidden');
+        $('timer-section').classList.add('hidden');
+        $('mode-learn-btn').classList.add('btn-accent');
+        $('mode-timer-btn').classList.remove('btn-accent');
+        P.pause = 0;
+      } else {
+        $('learn-section').classList.add('hidden');
+        $('timer-section').classList.remove('hidden');
+        $('mode-timer-btn').classList.add('btn-accent');
+        $('mode-learn-btn').classList.remove('btn-accent');
+        P.pause = 1;
+        renderTimerStats();
       }
-      else if (base === 'f') {
-        if (rz === 1 || rz === 0) { match = true; axis.set(0, 0, 1); angle = -Math.PI / 2; }
+    }
+
+    $('mode-learn-btn').onclick = () => switchMode('learn');
+    $('mode-timer-btn').onclick = () => switchMode('timer');
+
+    // События WCA таймера (мышь / тач / пробел)
+    const tPad = $('timer-pad');
+    tPad.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      startTimerHold();
+    });
+    addEventListener('pointerup', () => {
+      if (timerState === 'holding' || timerState === 'ready') releaseTimerHold();
+    });
+    addEventListener('pointercancel', () => {
+      if (timerState === 'holding' || timerState === 'ready') releaseTimerHold();
+    });
+
+    $('wca-new-scramble').onclick = () => {
+      currentScramble = generateWCAScramble();
+      $('timer-pb-badge').classList.add('hidden');
+      renderTimerStats();
+    };
+
+    $('wca-apply-cube').onclick = () => {
+      P.build();
+      moveHistory = currentScramble;
+      P.now(currentScramble);
+      saveState();
+      switchMode('learn');
+    };
+
+    $('solves-list').onclick = e => {
+      const delBtn = e.target.closest('[data-del-solve]');
+      if (!delBtn) return;
+      const id = delBtn.dataset.delSolve;
+      solves = solves.filter(s => s.id !== id);
+      renderTimerStats();
+      saveState();
+    };
+
+    $('clear-solves-btn').onclick = () => {
+      solves = [];
+      $('timer-pb-badge').classList.add('hidden');
+      renderTimerStats();
+      saveState();
+    };
+
+    $('lang-switch').onclick = e => {
+      const btn = e.target.closest('button');
+      if (!btn || !btn.dataset.lang) return;
+      lang = btn.dataset.lang;
+      document.documentElement.lang = lang;
+      applyLanguage();
+      saveState();
+    };
+
+    // Поиск и фильтрация
+    $('formula-search').oninput = e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      $('clear-search').classList.toggle('hidden', !searchQuery);
+      show(cur, false);
+    };
+
+    $('clear-search').onclick = () => {
+      searchQuery = "";
+      $('formula-search').value = "";
+      $('clear-search').classList.add('hidden');
+      show(cur, false);
+    };
+
+    $('filter-unlearned').onclick = () => {
+      onlyUnlearned = !onlyUnlearned;
+      $('filter-unlearned').classList.toggle('btn-accent', onlyUnlearned);
+      $('filter-unlearned').classList.toggle('btn-surface', !onlyUnlearned);
+      $('filter-unlearned').textContent = onlyUnlearned ? I18N[lang].filterAll : I18N[lang].filterUnlearned;
+      show(cur, false);
+    };
+
+    function getFormulaKey(secIdx, itemIdx) {
+      return `${S[secIdx].id}_${itemIdx}`;
+    }
+
+    function updateProgressBadges() {
+      let totalDone = 0;
+      S.forEach((sec, sIdx) => {
+        sec.a.forEach((_, iIdx) => {
+          if (learnedMap[getFormulaKey(sIdx, iIdx)]) totalDone++;
+        });
+      });
+      $('total-progress').textContent = `${totalDone} / ${TOTAL_FORMULAS}`;
+
+      let tabDone = 0;
+      S[cur].a.forEach((_, iIdx) => {
+        if (learnedMap[getFormulaKey(cur, iIdx)]) tabDone++;
+      });
+      $('tab-progress').textContent = `${tabDone} / ${S[cur].a.length}`;
+    }
+
+    function toggleLearned(key) {
+      if (learnedMap[key]) {
+        delete learnedMap[key];
+      } else {
+        learnedMap[key] = true;
       }
-      else if (base === 'b') {
-        if (rz === -1 || rz === 0) { match = true; axis.set(0, 0, 1); angle = Math.PI / 2; }
+      show(cur, false);
+      updateModalCheckUI();
+      saveState();
+    }
+
+    function show(i, shouldSave = true) {
+      cur = i;
+      const t = I18N[lang];
+      $('tabs').innerHTML = S.map((s, j) => {
+        const secDone = s.a.filter((_, idx) => learnedMap[getFormulaKey(j, idx)]).length;
+        const isAllDone = secDone === s.a.length && s.a.length > 0;
+        return `<button class="${j === i ? 'btn-accent' : 'btn-surface'} shrink-0 whitespace-nowrap px-3 py-2 rounded-xl font-medium text-xs sm:text-sm flex items-center justify-center gap-1.5" data-i="${j}">
+          <span>${t.tabs[j].n}</span>
+          ${isAllDone ? '<span class="text-xs">✓</span>' : ''}
+        </button>`;
+      }).join('');
+
+      $('inf').textContent = t.tabs[i].d;
+
+      // Если есть поисковый запрос — ищем по всем разделам сразу, иначе показываем текущую вкладку
+      let itemsToRender = [];
+      if (searchQuery) {
+        S.forEach((sec, sIdx) => {
+          sec.a.forEach((a, j) => {
+            const fTitle = getFormulaTitle(sIdx, j);
+            const tip = getFormulaTip(sIdx, j) || '';
+            const hay = `${fTitle} ${a[0]} ${a[1]} ${tip}`.toLowerCase();
+            if (hay.includes(searchQuery)) {
+              itemsToRender.push({ sIdx, j, a, secBadge: t.tabs[sIdx].n });
+            }
+          });
+        });
+      } else {
+        S[i].a.forEach((a, j) => {
+          itemsToRender.push({ sIdx: i, j, a, secBadge: null });
+        });
       }
 
-      if (match) {
-        c.position.applyAxisAngle(axis, angle);
-        c.rotateOnWorldAxis(axis, angle);
-        
-        c.position.x = Math.round(c.position.x / 0.98) * 0.98;
-        c.position.y = Math.round(c.position.y / 0.98) * 0.98;
-        c.position.z = Math.round(c.position.z / 0.98) * 0.98;
+      if (onlyUnlearned) {
+        itemsToRender = itemsToRender.filter(it => !learnedMap[getFormulaKey(it.sIdx, it.j)]);
+      }
+
+      if (!itemsToRender.length) {
+        $('ls').innerHTML = `<div class="card-surface rounded-2xl p-6 text-center text-sm opacity-70">${t.emptySearch}</div>`;
+        updateProgressBadges();
+        if (shouldSave) saveState();
+        return;
+      }
+
+      $('ls').innerHTML = itemsToRender.map(({ sIdx, j, a, secBadge }) => {
+        const key = getFormulaKey(sIdx, j);
+        const isDone = !!learnedMap[key];
+        const fTitle = getFormulaTitle(sIdx, j);
+        const tip = getFormulaTip(sIdx, j);
+        const previewType = S[sIdx].previewType || S[sIdx].id;
+        const thumbSvg = renderCaseSVG(previewType, a[1]);
+        return `
+          <div class="card-surface rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5 sm:gap-3 transition ${isDone ? 'opacity-80' : ''}" data-s="${sIdx}" data-j="${j}">
+            <button type="button" class="chk-toggle chk-box ${isDone ? 'checked' : ''}" data-key="${key}" aria-label="${t.markTitle}" title="${t.markTitle}">
+              ${isDone ? '<svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>' : ''}
+            </button>
+            <div class="card-open cursor-pointer">${thumbSvg}</div>
+            <div class="card-open flex-1 text-left cursor-pointer min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <b class="text-sm sm:text-base ${isDone ? 'line-through opacity-70' : ''}">${fTitle}</b>
+                ${secBadge ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold">${secBadge}</span>` : ''}
+              </div>
+              <code class="block text-xs sm:text-sm font-mono break-words mt-0.5" style="color: var(--ac)">${pr(a[1])}</code>
+              ${tip ? `<p class="text-xs mt-1 leading-snug opacity-80" style="color: var(--mu)">${tip}</p>` : ''}
+            </div>
+            <div class="card-open cursor-pointer px-1.5 py-1 opacity-50 hover:opacity-100 text-sm">▶</div>
+          </div>
+        `;
+      }).join('');
+
+      updateProgressBadges();
+      if (shouldSave) saveState();
+    }
+
+    $('tabs').onclick = e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const i = btn.dataset.i;
+      if (i != null) show(+i, true);
+    };
+
+    $('ls').onclick = e => {
+      const chkBtn = e.target.closest('.chk-toggle');
+      if (chkBtn) {
+        e.stopPropagation();
+        toggleLearned(chkBtn.dataset.key);
+        return;
+      }
+      const card = e.target.closest('[data-j]');
+      if (card) {
+        const sIdx = +card.dataset.s;
+        const j = +card.dataset.j;
+        const a = S[sIdx].a[j];
+        const key = getFormulaKey(sIdx, j);
+        currentModalTitle = getFormulaTitle(sIdx, j);
+        currentModalAlg = a[1];
+        currentModalTip = getFormulaTip(sIdx, j);
+        demo(currentModalTitle, currentModalAlg, key, currentModalTip);
+      }
+    };
+
+    // ----------------- УПРАВЛЕНИЕ ГЛАВНЫМ КУБИКОМ -----------------
+    function recordMove(seq) {
+      moveHistory = (moveHistory + " " + seq).trim();
+      const tokens = parse(moveHistory);
+      if (tokens.length > 120) {
+        moveHistory = tokens.slice(-120).join(" ");
+      }
+      saveState();
+    }
+
+    $('pad').onclick = e => {
+      const m = e.target.dataset.m;
+      if (m) {
+        P.go(m);
+        recordMove(m);
+      }
+    };
+
+    $('sc').onclick = () => {
+      const seq = generateWCAScramble(20);
+      currentScramble = seq;
+      P.go(seq, 1);
+      recordMove(seq);
+    };
+
+    $('rs').onclick = () => {
+      P.build();
+      moveHistory = "";
+      triggerFeedback('turn');
+      saveState();
+    };
+
+    $('vw').onclick = () => P.root.quaternion.identity();
+
+    addEventListener('keydown', e => {
+      // Управление WCA таймером по пробелу
+      if (activeMode === 'timer' && e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        if (!e.repeat) startTimerHold();
+        return;
+      }
+      if (document.activeElement.tagName === 'INPUT') return;
+      const k = e.key.toUpperCase();
+      if (e.key.length === 1 && 'UDLRFB'.includes(k) && !e.metaKey && !e.ctrlKey && $('m').classList.contains('hidden')) {
+        const m = k + (e.shiftKey ? "'" : "");
+        P.go(m);
+        recordMove(m);
       }
     });
-  }
-}
 
-function showView(viewId) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  const target = document.getElementById(viewId);
-  if (target) {
-    target.classList.add('active');
-    if (viewId === 'view-main') {
-      setTimeout(() => {
-        const container = document.getElementById('cubeCanvasContainer');
-        if (!renderer && container) {
-          initCube3D();
-        } else if (renderer && container) {
-          renderer.setSize(container.clientWidth || 300, container.clientHeight || 280);
-        }
-      }, 50);
+    addEventListener('keyup', e => {
+      if (activeMode === 'timer' && e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        if (timerState === 'holding' || timerState === 'ready') releaseTimerHold();
+      }
+    });
+
+    // ----------------- МОДАЛЬНОЕ ОКНО С АНИМАЦИЕЙ ФОРМУЛЫ -----------------
+    function updateModalCheckUI() {
+      if (!currentModalKey) return;
+      const isDone = !!learnedMap[currentModalKey];
+      const box = $('modal-chk-box');
+      if (isDone) {
+        box.classList.add('checked');
+        box.innerHTML = '<svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>';
+      } else {
+        box.classList.remove('checked');
+        box.innerHTML = '';
+      }
     }
-  }
-}
 
-function openCategory(cat) {
-  currentCategory = cat;
-  const listContainer = document.getElementById('algorithms-list');
-  listContainer.innerHTML = '';
-  
-  const items = algorithmsData[cat] || [];
-  items.forEach(item => {
-    const card = document.createElement('div');
-    card.className = 'case-card';
-    card.innerHTML = `<h3>${item.name}</h3><p>${item.desc.ru}</p>`;
-    card.onclick = () => showDetail(item);
-    listContainer.appendChild(card);
-  });
-  
-  showView('view-list');
-}
+    $('modal-chk-btn').onclick = () => {
+      if (currentModalKey) toggleLearned(currentModalKey);
+    };
 
-function load4LLLList() {
-  const container = document.getElementById('list-4lll-container');
-  container.innerHTML = '';
-  const items = algorithmsData['4lll'] || [];
-  items.forEach(item => {
-    const card = document.createElement('div');
-    card.className = 'case-card';
-    card.innerHTML = `<h3>${item.name}</h3><p>${item.desc.ru}</p>`;
-    card.onclick = () => showDetail(item);
-    container.appendChild(card);
-  });
-}
+    function demo(n, a, key, tip = null) {
+      A = a;
+      currentModalKey = key;
+      toks = parse(a);
+      $('ttl').textContent = n;
+      if (tip) {
+        $('modal-tip').textContent = tip;
+        $('modal-tip').classList.remove('hidden');
+      } else {
+        $('modal-tip').classList.add('hidden');
+      }
+      $('nt').innerHTML = toks.map(t => `<span>${pr(t)}</span>`).join(' ');
+      updateModalCheckUI();
 
-function showDetail(item) {
-  currentItemData = item;
-  document.getElementById('detail-title').innerText = item.name;
-  document.getElementById('detail-desc').innerText = item.desc.ru;
-  document.getElementById('detail-formula').innerText = item.formula;
-  showView('view-detail');
-}
+      $('m').classList.remove('hidden');
+      $('m').classList.add('flex');
+      P.pause = 1;
 
-function copyFormula() {
-  if (!currentItemData) return;
-  const text = currentItemData.formula;
-  const textArea = document.createElement("textarea");
-  textArea.value = text;
-  document.body.appendChild(textArea);
-  textArea.select();
-  try {
-    document.execCommand('copy');
-    const btn = document.getElementById('t-copy-btn');
-    btn.innerText = 'Скопировано!';
-    setTimeout(() => { btn.innerText = 'Копировать формулу'; }, 1500);
-  } catch (err) {
-    console.error('Copy failed', err);
-  }
-  document.body.removeChild(textArea);
-}
+      D = new Cube($('dc'));
+      D.onTurnSound = () => triggerFeedback('turn');
+      D.dur = +$('sp').value;
+      rs2();
+    }
 
-function filterAlgorithms() {
-  const query = document.getElementById('search').value.toLowerCase();
-  const listContainer = document.getElementById('algorithms-list');
-  listContainer.innerHTML = '';
-  
-  const items = algorithmsData[currentCategory] || [];
-  const filtered = items.filter(i => i.name.toLowerCase().includes(query) || i.desc.ru.toLowerCase().includes(query));
-  
-  filtered.forEach(item => {
-    const card = document.createElement('div');
-    card.className = 'case-card';
-    card.innerHTML = `<h3>${item.name}</h3><p>${item.desc.ru}</p>`;
-    card.onclick = () => showDetail(item);
-    listContainer.appendChild(card);
-  });
-}
+    function rs2() {
+      D.build();
+      D.now(inv(A));
+      pos = 0;
+      auto = 0;
+      mk();
+    }
 
-window.onload = function() {
-  load4LLLList();
-  initCube3D();
-};
-</script>
+    function mk() {
+      [...$('nt').children].forEach((s, i) => s.className = i === pos - 1 ? 'cur' : '');
+      $('pl').textContent = auto ? '⏸' : '▶';
+    }
+
+    function fw() {
+      if (pos < toks.length && !D.busy()) {
+        D.go(toks[pos++]);
+        mk();
+      }
+    }
+
+    function bk() {
+      if (pos > 0 && !D.busy()) {
+        D.go(inv(toks[--pos]));
+        mk();
+      }
+    }
+
+    setInterval(() => {
+      if (auto && D && !D.busy()) {
+        if (pos < toks.length) fw();
+        else { auto = 0; mk(); }
+      }
+    }, 150);
+
+    $('b0').onclick = () => D && rs2();
+    $('b1').onclick = () => { auto = 0; D && bk(); };
+    $('b2').onclick = () => { auto = 0; D && fw(); };
+    $('pl').onclick = () => {
+      if (!D) return;
+      if (pos >= toks.length) rs2();
+      auto = !auto;
+      mk();
+    };
+    $('sp').oninput = e => {
+      if (D) D.dur = +e.target.value;
+      saveState();
+    };
+
+    const cls = () => {
+      auto = 0;
+      $('m').classList.add('hidden');
+      $('m').classList.remove('flex');
+      if (D) {
+        D.destroy();
+        D = null;
+      }
+      currentModalKey = null;
+      P.pause = 0;
+    };
+
+    $('x').onclick = cls;
+    $('m').onclick = e => { if (e.target.id === 'm') cls(); };
+
+    // Первоначальная отрисовка и запуск загрузки из облака
+    applyLanguage();
+    initCloudStorage();
+  </script>
 </body>
 </html>
+```
