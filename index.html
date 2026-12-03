@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rubik's Cube · CFOP</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,6 +144,26 @@
       visibility: hidden;
       pointer-events: none;
     }
+    /* Визуальный распознаватель */
+    .sticker-btn {
+      cursor: pointer;
+      transition: opacity 0.12s ease, transform 0.1s ease;
+    }
+    .sticker-btn:hover {
+      opacity: 0.85;
+    }
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .color-swatch.active {
+      border-color: var(--fg);
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ac);
+    }
   </style>
 </head>
 <body>
@@ -150,17 +171,20 @@
   <div id="loader-screen">
     <div id="loader-cv" class="w-48 h-48 sm:w-56 sm:h-56"></div>
     <p id="loader-text" class="mt-3 text-base font-semibold tracking-tight">Загрузка кубика...</p>
-    <p id="loader-sub" class="text-xs mt-1 opacity-70" style="color: var(--mu)">Подготовка 119 формул CFOP</p>
+    <p id="loader-sub" class="text-xs mt-1 opacity-70" style="color: var(--mu)">Подготовка формул CFOP</p>
   </div>
 
   <main class="max-w-[720px] mx-auto px-3.5 py-3">
     <!-- Шапка с заголовком, выбором языка, звуком и общим прогрессом -->
     <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-      <h1 id="main-title" class="text-xl font-bold tracking-tight">Кубик Рубика · CFOP</h1>
+      <div class="flex items-center gap-2">
+        <h1 id="main-title" class="text-xl font-bold tracking-tight">Кубик Рубика · CFOP</h1>
+        <span id="tg-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">TG Sync</span>
+      </div>
       <div class="flex items-center gap-1.5 sm:gap-2">
         <!-- Кнопка звука и виброотклика -->
         <button id="sound-toggle" class="px-2.5 py-1.5 rounded-xl card-surface text-xs font-semibold flex items-center gap-1" title="Звук и вибрация">
-          <span id="sound-icon">🔊</span>
+          <span id="sound-icon">Звук</span>
         </button>
         <!-- Переключатель языков -->
         <div class="flex items-center rounded-xl p-0.5 card-surface text-xs font-semibold" id="lang-switch">
@@ -178,8 +202,8 @@
 
     <!-- Переключатель режима: Тренажёр + Формулы / WCA Таймер -->
     <div class="grid grid-cols-2 gap-1.5 my-2.5 p-1 rounded-2xl card-surface">
-      <button id="mode-learn-btn" class="btn-accent py-2 rounded-xl font-semibold text-sm">🧩 Тренажёр и формулы</button>
-      <button id="mode-timer-btn" class="py-2 rounded-xl font-semibold text-sm transition">⏱ WCA Таймер</button>
+      <button id="mode-learn-btn" class="btn-accent py-2 rounded-xl font-semibold text-sm">Тренажёр и формулы</button>
+      <button id="mode-timer-btn" class="py-2 rounded-xl font-semibold text-sm transition">WCA Таймер</button>
     </div>
 
     <!-- СЕКЦИЯ WCA ТАЙМЕРА -->
@@ -200,7 +224,7 @@
       <div id="timer-pad" class="card-surface rounded-3xl p-6 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer min-h-[210px] sm:min-h-[250px] shadow-xs">
         <div id="timer-display" class="font-mono font-bold text-5xl sm:text-7xl tracking-tight tabular-nums">0.00</div>
         <p id="timer-hint" class="text-xs sm:text-sm mt-3 font-medium" style="color: var(--mu)">Удерживай пробел или палец на экране до зелёного сигнала</p>
-        <div id="timer-pb-badge" class="hidden mt-2.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold">🏆 Новый личный рекорд (PB)!</div>
+        <div id="timer-pb-badge" class="hidden mt-2.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold">Новый личный рекорд (PB)!</div>
       </div>
 
       <!-- Статистика PB / Ao5 / Ao12 -->
@@ -255,20 +279,58 @@
         <span class="text-xs font-semibold shrink-0 px-2 py-0.5 rounded-lg card-surface" id="tab-progress">0 / 41</span>
       </div>
 
-      <!-- Быстрый поиск и фильтр формул -->
-      <div class="flex gap-2 mb-3">
-        <div class="relative flex-1">
-          <input type="text" id="formula-search" placeholder="Поиск формулы (напр. T-perm, F2L 15, пиф-паф)..." class="w-full pl-9 pr-8 py-2.5 rounded-xl card-surface text-sm outline-none focus:border-blue-500">
-          <span class="absolute left-3 top-1/2 -translate-y-1/2 opacity-50 text-sm">🔍</span>
+      <!-- Быстрый поиск, визуальный распознаватель и фильтр формул -->
+      <div class="flex gap-1.5 mb-3">
+        <div class="relative flex-1 min-w-0">
+          <input type="text" id="formula-search" placeholder="Поиск (T-perm, F2L 15, пиф-паф)..." class="w-full pl-4 pr-8 py-2.5 rounded-xl card-surface text-sm outline-none focus:border-blue-500">
           <button id="clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs opacity-60 hover:opacity-100 p-1">✕</button>
         </div>
-        <button id="filter-unlearned" class="btn-surface px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap">Неизученные</button>
+        <button id="open-recognizer-btn" class="btn-accent px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5" title="Нарисовать случай на кубике">
+          <span id="recognizer-btn-lbl">По цвету</span>
+        </button>
+        <button id="filter-unlearned" class="btn-surface px-2.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap">Неизученные</button>
       </div>
 
       <!-- Список карточек формул -->
       <div id="ls" class="space-y-2 pb-6"></div>
     </section>
   </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ВИЗУАЛЬНЫЙ РАСПОЗНАВАТЕЛЬ СЛУЧАЕВ (F2L / OLL / PLL) -->
+  <div id="rec-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-3 backdrop-blur-xs">
+    <div class="w-full max-w-[460px] max-h-full overflow-auto rounded-2xl p-4 shadow-2xl" style="background: var(--bg); border: 1px solid var(--bd);">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <b id="rec-title" class="text-base sm:text-lg">Поиск формулы по цвету</b>
+        <button id="rec-close-top" class="btn-surface w-8 h-8 rounded-xl text-sm font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 3 вкладки распознавателя: F2L, OLL, PLL -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl card-surface mb-3">
+        <button data-rec-tab="f2l" class="rec-tab-btn btn-accent py-1.5 rounded-xl text-xs sm:text-sm font-bold">F2L</button>
+        <button data-rec-tab="oll" class="rec-tab-btn py-1.5 rounded-xl text-xs sm:text-sm font-bold">OLL</button>
+        <button data-rec-tab="pll" class="rec-tab-btn py-1.5 rounded-xl text-xs sm:text-sm font-bold">PLL</button>
+      </div>
+
+      <!-- Инструкция для активной вкладки -->
+      <p id="rec-hint" class="text-xs leading-relaxed mb-3 p-2.5 rounded-xl card-surface" style="color: var(--mu)"></p>
+
+      <!-- Панель выбора инструмента (Уголок/Ребро для F2L или Цвета для PLL) -->
+      <div id="rec-tools" class="flex flex-wrap items-center justify-center gap-2 mb-3"></div>
+
+      <!-- Интерактивный SVG-холст кубика -->
+      <div class="flex justify-center my-2">
+        <div id="rec-canvas-wrap" class="p-3 rounded-2xl card-surface flex items-center justify-center"></div>
+      </div>
+
+      <!-- Найденная формула -->
+      <div id="rec-result-box" class="mt-3"></div>
+
+      <div class="flex gap-2 mt-3">
+        <button id="rec-reset-btn" class="btn-surface flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold">Сбросить</button>
+        <button id="rec-close-btn" class="btn-surface flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold">Закрыть</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Модальное окно демонстрации алгоритма -->
   <div id="m" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-3 backdrop-blur-xs">
@@ -311,25 +373,46 @@
 
     const $ = id => document.getElementById(id);
 
+    // ----------------- ИНТЕГРАЦИЯ С TELEGRAM WEBAPP -----------------
+    const tg = window.Telegram?.WebApp || null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.colorScheme === 'dark' || tg.colorScheme === 'light') {
+          document.documentElement.setAttribute('data-theme', tg.colorScheme);
+        }
+        tg.onEvent('themeChanged', () => {
+          if (tg.colorScheme) {
+            document.documentElement.setAttribute('data-theme', tg.colorScheme);
+          }
+        });
+        if (tg.initDataUnsafe?.user) {
+          $('tg-badge').classList.remove('hidden');
+        }
+      } catch (_) {}
+    }
+
     // ----------------- ЛОКАЛИЗАЦИЯ (RU / EN / ES) -----------------
     const I18N = {
       ru: {
         loaderText: "Сборка кубика...",
-        loaderSub: "Подготовка алгоритмов и WCA-таймера",
+        loaderSub: "Подготовка алгоритмов и таймера",
         title: "Кубик Рубика · CFOP",
-        modeLearn: "🧩 Тренажёр и формулы",
-        modeTimer: "⏱ WCA Таймер",
+        modeLearn: "Тренажёр и формулы",
+        modeTimer: "WCA Таймер",
         wcaScrambleLbl: "WCA Скрамбл",
         applyCube: "На 3D кубик",
         newScramble: "Новый",
         timerHoldHint: "Удерживай пробел или палец на экране до зелёного сигнала",
         timerReadyHint: "Отпусти для старта!",
         timerRunHint: "Нажми пробел или коснись экрана для остановки",
-        newPbBadge: "🏆 Новый личный рекорд (PB)!",
+        newPbBadge: "Новый личный рекорд (PB)!",
         historyTitle: "Последние сборки",
         clearSolves: "Очистить",
         noSolves: "Пока нет сборок. Сделай первую!",
-        searchPlaceholder: "Поиск (T-perm, F2L 15, пиф-паф, M2)...",
+        searchPlaceholder: "Поиск (T-perm, F2L 15, пиф-паф)...",
+        recognizerBtn: "По цвету",
         filterUnlearned: "Неизученные",
         filterAll: "Все",
         emptySearch: "Ничего не найдено по вашему запросу",
@@ -340,7 +423,17 @@
         learned: "Изучено",
         speed: "Скорость",
         close: "Закрыть",
+        soundBtn: "Звук",
         markTitle: "Отметить как изученную",
+        recTitle: "Поиск формулы по цвету",
+        recReset: "Сбросить",
+        recF2lHint: "Выбери Уголок или Ребро и нажми на любую доступную позицию на кубике. Повторное нажатие на ту же деталь поворачивает её ориентацию!",
+        recOllHint: "Нажимай на верхние клетки или боковые полоски крыши, чтобы включить/выключить жёлтый стикер. Центр уже жёлтый.",
+        recPllHint: "Верхняя жёлтая шапка уже собрана! Выбери цвет снизу (Зелёный, Оранжевый, Синий, Красный) и закрась боковые наклейки верхнего слоя.",
+        recCornerTool: "Уголок",
+        recEdgeTool: "Ребро",
+        recNotFound: "Пока не найдено точного совпадения — проверь ориентацию деталей или поверни крышу (U).",
+        recOpen3D: "Смотреть 3D",
         tabs: [
           { n: "Новичок (LBL)", d: "Послойный метод для новичков с понятными пошаговыми подсказками:", p: "Шаг" },
           { n: "2-Look (EO/CO/CP/EP)", d: "Упрощённый последний слой (15 формул: EO, CO, CP и EP):", p: "2-Look" },
@@ -353,21 +446,22 @@
       },
       en: {
         loaderText: "Solving cube...",
-        loaderSub: "Preparing algorithms & WCA timer",
+        loaderSub: "Preparing algorithms & timer",
         title: "Rubik's Cube · CFOP",
-        modeLearn: "🧩 Trainer & Algorithms",
-        modeTimer: "⏱ WCA Timer",
+        modeLearn: "Trainer & Algorithms",
+        modeTimer: "WCA Timer",
         wcaScrambleLbl: "WCA Scramble",
         applyCube: "Apply to 3D",
         newScramble: "New",
         timerHoldHint: "Hold Spacebar or touch & hold screen until green",
         timerReadyHint: "Release to start!",
         timerRunHint: "Press Spacebar or tap screen to stop",
-        newPbBadge: "🏆 New Personal Best (PB)!",
+        newPbBadge: "New Personal Best (PB)!",
         historyTitle: "Recent Solves",
         clearSolves: "Clear",
         noSolves: "No solves yet. Start your first solve!",
-        searchPlaceholder: "Search (T-perm, F2L 15, sexy move, M2)...",
+        searchPlaceholder: "Search (T-perm, F2L 15, sexy move)...",
+        recognizerBtn: "By Color",
         filterUnlearned: "Unlearned",
         filterAll: "All",
         emptySearch: "No algorithms match your search",
@@ -378,7 +472,17 @@
         learned: "Learned",
         speed: "Speed",
         close: "Close",
+        soundBtn: "Sound",
         markTitle: "Mark as learned",
+        recTitle: "Visual Case Recognizer",
+        recReset: "Reset",
+        recF2lHint: "Select Corner or Edge and tap any valid slot on the cube. Tapping the placed piece again twists/flips its orientation!",
+        recOllHint: "Tap top tiles or side bars to toggle yellow stickers on/off. The top center is already yellow.",
+        recPllHint: "Top yellow face is solved! Pick a color below (Green, Orange, Blue, Red) and paint the side stickers of the top layer.",
+        recCornerTool: "Corner",
+        recEdgeTool: "Edge",
+        recNotFound: "No exact match yet — check piece orientation or try rotating the top layer (U).",
+        recOpen3D: "Watch 3D",
         tabs: [
           { n: "Beginner (LBL)", d: "Layer-by-Layer beginner method with easy step-by-step logic:", p: "Step" },
           { n: "2-Look (EO/CO/CP/EP)", d: "2-Look Last Layer (15 essential algorithms: EO, CO, CP & EP):", p: "2-Look" },
@@ -391,21 +495,22 @@
       },
       es: {
         loaderText: "Armando el cubo...",
-        loaderSub: "Preparando algoritmos y cronómetro WCA",
+        loaderSub: "Preparando algoritmos y cronómetro",
         title: "Cubo de Rubik · CFOP",
-        modeLearn: "🧩 Entrenador y Algoritmos",
-        modeTimer: "⏱ Cronómetro WCA",
+        modeLearn: "Entrenador y Algoritmos",
+        modeTimer: "Cronómetro WCA",
         wcaScrambleLbl: "Mezcla WCA",
         applyCube: "Ver en 3D",
         newScramble: "Nueva",
         timerHoldHint: "Mantén Espacio o toca la pantalla hasta que se ponga verde",
         timerReadyHint: "¡Suelta para iniciar!",
         timerRunHint: "Pulsa Espacio o toca la pantalla para detener",
-        newPbBadge: "🏆 ¡Nuevo récord personal (PB)!",
+        newPbBadge: "¡Nuevo récord personal (PB)!",
         historyTitle: "Tiempos recientes",
         clearSolves: "Borrar",
         noSolves: "Aún no hay tiempos. ¡Haz el primero!",
-        searchPlaceholder: "Buscar (T-perm, F2L 15, sexy move, M2)...",
+        searchPlaceholder: "Buscar (T-perm, F2L 15, sexy move)...",
+        recognizerBtn: "Por color",
         filterUnlearned: "Pendientes",
         filterAll: "Todos",
         emptySearch: "No se encontraron algoritmos",
@@ -416,7 +521,17 @@
         learned: "Aprendido",
         speed: "Velocidad",
         close: "Cerrar",
+        soundBtn: "Sonido",
         markTitle: "Marcar como aprendido",
+        recTitle: "Reconocedor Visual de Casos",
+        recReset: "Reiniciar",
+        recF2lHint: "Elige Esquina o Arista y toca cualquier posición en el cubo. ¡Tocar la misma pieza de nuevo gira su orientación!",
+        recOllHint: "Toca las casillas superiores o laterales para activar/desactivar pegatinas amarillas.",
+        recPllHint: "¡La cara amarilla superior ya está lista! Elige un color abajo y pinta las pegatinas laterales de la capa superior.",
+        recCornerTool: "Esquina",
+        recEdgeTool: "Arista",
+        recNotFound: "Sin coincidencia exacta aún — revisa la orientación o gira la capa superior (U).",
+        recOpen3D: "Ver en 3D",
         tabs: [
           { n: "Principiante (LBL)", d: "Método por capas con explicaciones sencillas paso a paso:", p: "Paso" },
           { n: "2-Look (EO/CO/CP/EP)", d: "Última capa simplificada (15 algoritmos: EO, CO, CP y EP):", p: "2-Look" },
@@ -434,12 +549,17 @@
     let audioCtx = null;
 
     function triggerFeedback(type = 'turn') {
-      // Тактильный отклик на мобильных устройствах
-      if (soundEnabled && navigator.vibrate) {
+      if (soundEnabled) {
         try {
-          if (type === 'turn') navigator.vibrate(10);
-          else if (type === 'ready') navigator.vibrate(25);
-          else if (type === 'stop') navigator.vibrate([25, 40, 25]);
+          if (tg?.HapticFeedback) {
+            if (type === 'turn') tg.HapticFeedback.impactOccurred('light');
+            else if (type === 'ready') tg.HapticFeedback.notificationOccurred('success');
+            else if (type === 'stop') tg.HapticFeedback.impactOccurred('heavy');
+          } else if (navigator.vibrate) {
+            if (type === 'turn') navigator.vibrate(10);
+            else if (type === 'ready') navigator.vibrate(25);
+            else if (type === 'stop') navigator.vibrate([25, 40, 25]);
+          }
         } catch (_) {}
       }
       if (!soundEnabled) return;
@@ -453,7 +573,6 @@
 
         const now = audioCtx.currentTime;
         if (type === 'turn') {
-          // Короткий пластиковый щелчок грани кубика (фильтр шума + низкий импульс)
           const bufferSize = Math.floor(audioCtx.sampleRate * 0.022);
           const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
           const data = buffer.getChannelData(0);
@@ -502,7 +621,6 @@
 
       while (seq.length < len) {
         const f = faces[Math.floor(Math.random() * 6)];
-        // Правило WCA: нельзя крутить ту же грань дважды подряд и нельзя делать ходы типа R L R на одной оси
         if (f === lastFace) continue;
         if (secondLastFace && axisOf[f] === axisOf[lastFace] && f === secondLastFace) continue;
 
@@ -733,7 +851,6 @@
     }
 
     initLoaderCube();
-    // Страховочный таймер: экран загрузки гарантированно закроется даже при медленной сети
     setTimeout(hideLoader, 2400);
 
     // ----------------- ПОЛНЫЙ НАБОР ФОРМУЛ (НОВИЧОК, 2-LOOK, F2L, OLL, PLL, ROUX, BLD) -----------------
@@ -1026,7 +1143,7 @@
 
     const TOTAL_FORMULAS = S.reduce((sum, sec) => sum + sec.a.length, 0);
 
-    // ----------------- ГЕНЕРАТОР МИНИ-СХЕМ (SVG ПРЕВЬЮ ДЛЯ КАЖДОЙ ФОРМУЛЫ) -----------------
+    // ----------------- ГЕНЕРАТОР МИНИ-СХЕМ И СИГНАТУР ДЛЯ РАСПОЗНАВАТЕЛЯ -----------------
     const HEX_MAP = {
       U: '#ffd500', D: '#ffffff',
       F: '#009b48', B: '#0046ad',
@@ -1034,7 +1151,6 @@
       G: '#3f3f46'
     };
 
-    // Создаёт виртуальные 27 кубиков и прогоняет обратный алгоритм, чтобы получить точные цвета наклеек перед сборкой
     function getVirtualStickers(alg) {
       const cubies = [];
       for (let x = -1; x <= 1; x++) {
@@ -1055,11 +1171,10 @@
         }
       }
 
-      // Точное соответствие правой системе координат Three.js (R: -X, U: -Y, F: -Z)
       const rotOnce = (c, axis, radSign) => {
         const { x, y, z, s } = c;
         const ns = { ...s };
-        if (axis === 0) { // Поворот вокруг X (radSign = -1 для R, +1 для L)
+        if (axis === 0) {
           if (radSign === -1) {
             c.y = z; c.z = -y;
             ns.B = s.U; ns.D = s.B; ns.F = s.D; ns.U = s.F;
@@ -1067,7 +1182,7 @@
             c.y = -z; c.z = y;
             ns.F = s.U; ns.D = s.F; ns.B = s.D; ns.U = s.B;
           }
-        } else if (axis === 1) { // Поворот вокруг Y (radSign = -1 для U, +1 для D)
+        } else if (axis === 1) {
           if (radSign === -1) {
             c.x = -z; c.z = x;
             ns.L = s.F; ns.B = s.L; ns.R = s.B; ns.F = s.R;
@@ -1075,7 +1190,7 @@
             c.x = z; c.z = -x;
             ns.R = s.F; ns.B = s.R; ns.L = s.B; ns.F = s.L;
           }
-        } else if (axis === 2) { // Поворот вокруг Z (radSign = -1 для F, +1 для B)
+        } else if (axis === 2) {
           if (radSign === -1) {
             c.x = y; c.y = -x;
             ns.R = s.U; ns.D = s.R; ns.L = s.D; ns.U = s.L;
@@ -1107,7 +1222,6 @@
       const moves = parse(inv(alg));
       for (const m of moves) applyMove(m);
 
-      // Нормализация ориентации центров: жёлтый центр (U) всегда сверху, зелёный (F) — спереди
       for (let guard = 0; guard < 6; guard++) {
         const uCenter = cubies.find(c => c.x === 0 && c.y === 1 && c.z === 0);
         if (uCenter && uCenter.s.U === 'U') break;
@@ -1123,10 +1237,12 @@
         applyMove('y');
       }
 
-      return (x, y, z, face) => {
+      const getter = (x, y, z, face) => {
         const found = cubies.find(c => c.x === x && c.y === y && c.z === z);
         return found ? found.s[face] : 'G';
       };
+      getter.cubies = cubies;
+      return getter;
     }
 
     const previewCache = {};
@@ -1137,13 +1253,11 @@
       const get = getVirtualStickers(alg);
       let svg = '';
 
-      // Вспомогательная функция отрисовки стрелки с наконечником
       const drawArrow = (x1, y1, x2, y2, color, width = 1.6, head = 3.2) => {
         const dx = x2 - x1, dy = y2 - y1;
         const len = Math.hypot(dx, dy);
         if (len < 1) return '';
         const ux = dx / len, uy = dy / len;
-        // Немного укорачиваем конец, чтобы остриё попало ровно в точку назначения
         const ex = x2 - ux * 0.8, ey = y2 - uy * 0.8;
         const bx = ex - ux * head, by = ey - uy * head;
         const px = -uy * (head * 0.58), py = ux * (head * 0.58);
@@ -1154,14 +1268,12 @@
       };
 
       if (secId === 'f2l') {
-        // Изометрический 3D-вид спереди-справа-сверху: угол FR (x=1, z=1) смотрит прямо на зрителя
         const ox = 28, oy = 32, dx = 7.4, dy = 4.2, dz = 7.8;
         const proj = (x, y, z) => [ox + (x - z) * dx, oy + (x + z) * dy - y * dz];
         const poly = (pts, col) =>
           `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${HEX_MAP[col] || '#3f3f46'}" stroke="#18181b" stroke-width="0.95" stroke-linejoin="round"/>`;
 
         let shapes = '';
-        // Верхняя грань U (y = 1)
         for (let x = -1; x <= 1; x++) {
           for (let z = -1; z <= 1; z++) {
             const col = get(x, 1, z, 'U');
@@ -1174,7 +1286,6 @@
             ], c);
           }
         }
-        // Передняя грань F (z = 1)
         for (let x = -1; x <= 1; x++) {
           for (let y = -1; y <= 1; y++) {
             let col = get(x, y, 1, 'F');
@@ -1187,7 +1298,6 @@
             ], col);
           }
         }
-        // Правая грань R (x = 1)
         for (let z = -1; z <= 1; z++) {
           for (let y = -1; y <= 1; y++) {
             let col = get(1, y, z, 'R');
@@ -1201,7 +1311,6 @@
           }
         }
 
-        // Находим позицию белого угла (D) и целевого ребра (F+R) и рисуем стрелки вставки в слот FR
         const slotCornerPt = proj(1.05, -0.5, 1.05);
         const slotEdgePt = proj(1.05, 0.0, 1.05);
         let cornerPt = null, edgePt = null;
@@ -1232,7 +1341,6 @@
 
         svg = `<svg viewBox="0 0 56 56" class="w-14 h-14 shrink-0 rounded-xl bg-zinc-900/10 dark:bg-black/30 p-0.5">${shapes}</svg>`;
       } else {
-        // Вид сверху (все 57 OLL и все 21 PLL): сетка 3x3 + боковые наклейки + стрелки с наконечниками
         let els = '';
         const pad = 9, cell = 12, gap = 1;
         const centerCoord = (x, z) => [pad + (x + 1) * (cell + gap) + cell / 2, pad + (z + 1) * (cell + gap) + cell / 2];
@@ -1250,28 +1358,24 @@
 
         const sideColor = raw => secId === 'oll' ? (raw === 'U' ? HEX_MAP.U : 'transparent') : (HEX_MAP[raw] || '#3f3f46');
 
-        // Верхняя полоска (B: z = -1)
         for (let c = 0; c < 3; c++) {
           const fill = sideColor(get(c - 1, 1, -1, 'B'));
           if (fill !== 'transparent') {
             els += `<rect x="${pad + c * (cell + gap)}" y="3.5" width="${cell}" height="4" rx="1.2" fill="${fill}" stroke="#18181b" stroke-width="0.7"/>`;
           }
         }
-        // Нижняя полоска (F: z = 1)
         for (let c = 0; c < 3; c++) {
           const fill = sideColor(get(c - 1, 1, 1, 'F'));
           if (fill !== 'transparent') {
             els += `<rect x="${pad + c * (cell + gap)}" y="48.5" width="${cell}" height="4" rx="1.2" fill="${fill}" stroke="#18181b" stroke-width="0.7"/>`;
           }
         }
-        // Левая полоска (L: x = -1)
         for (let r = 0; r < 3; r++) {
           const fill = sideColor(get(-1, 1, r - 1, 'L'));
           if (fill !== 'transparent') {
             els += `<rect x="3.5" y="${pad + r * (cell + gap)}" width="4" height="${cell}" rx="1.2" fill="${fill}" stroke="#18181b" stroke-width="0.7"/>`;
           }
         }
-        // Правая полоска (R: x = 1)
         for (let r = 0; r < 3; r++) {
           const fill = sideColor(get(1, 1, r - 1, 'R'));
           if (fill !== 'transparent') {
@@ -1279,7 +1383,6 @@
           }
         }
 
-        // Стрелки разворота наклеек для OLL
         if (secId === 'oll') {
           for (let r = 0; r < 3; r++) {
             for (let c = 0; c < 3; c++) {
@@ -1287,7 +1390,6 @@
               if (x === 0 && z === 0) continue;
               if (get(x, 1, z, 'U') === 'U') continue;
               const [cx, cy] = centerCoord(x, z);
-              // Определяем, с какой боковой грани жёлтая наклейка поднимается вверх
               if (z === -1 && get(x, 1, z, 'B') === 'U') {
                 els += drawArrow(cx, 5.5, cx, cy + 2.5, '#ffd500', 1.4, 2.7);
               } else if (z === 1 && get(x, 1, z, 'F') === 'U') {
@@ -1301,7 +1403,6 @@
           }
         }
 
-        // Стрелки перемещения углов и рёбер для всех 21 PLL
         if (secId === 'pll') {
           const corners = [
             { x: -1, z: -1, expect: 'BL' },
@@ -1324,7 +1425,6 @@
             if (target && (target.x !== cr.x || target.z !== cr.z)) {
               const [x1, y1] = centerCoord(cr.x, cr.z);
               const [x2, y2] = centerCoord(target.x, target.z);
-              // Небольшое смещение вбок, чтобы встречные стрелки при обмене пары (2-swap) не сливались в одну линию
               const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
               const offX = (-dy / len) * 1.4, offY = (dx / len) * 1.4;
               els += drawArrow(x1 + offX, y1 + offY, x2 + offX, y2 + offY, '#111827', 1.65, 3.3);
@@ -1350,6 +1450,493 @@
       return svg;
     }
 
+    // ----------------- БАЗА ДАННЫХ ДЛЯ ВИЗУАЛЬНОГО РАСПОЗНАВАТЕЛЯ (F2L / OLL / PLL) -----------------
+    const F2L_CORNER_SLOTS = [
+      { id: 'UFR', x: 1, y: 1, z: 1, faces: ['U', 'F', 'R'] },
+      { id: 'UBR', x: 1, y: 1, z: -1, faces: ['U', 'R', 'B'] },
+      { id: 'UBL', x: -1, y: 1, z: -1, faces: ['U', 'B', 'L'] },
+      { id: 'UFL', x: -1, y: 1, z: 1, faces: ['U', 'L', 'F'] },
+      { id: 'DFR', x: 1, y: -1, z: 1, faces: ['D', 'R', 'F'] }
+    ];
+    const F2L_EDGE_SLOTS = [
+      { id: 'UF', x: 0, y: 1, z: 1, faces: ['U', 'F'] },
+      { id: 'UR', x: 1, y: 1, z: 0, faces: ['U', 'R'] },
+      { id: 'UB', x: 0, y: 1, z: -1, faces: ['U', 'B'] },
+      { id: 'UL', x: -1, y: 1, z: 0, faces: ['U', 'L'] },
+      { id: 'FR', x: 1, y: 0, z: 1, faces: ['F', 'R'] }
+    ];
+
+    function extractOllPattern(get) {
+      const arr = [];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          arr.push(get(c - 1, 1, r - 1, 'U') === 'U' ? 1 : 0);
+        }
+      }
+      for (let c = 0; c < 3; c++) arr.push(get(c - 1, 1, -1, 'B') === 'U' ? 1 : 0);
+      for (let r = 0; r < 3; r++) arr.push(get(1, 1, r - 1, 'R') === 'U' ? 1 : 0);
+      for (let c = 0; c < 3; c++) arr.push(get(c - 1, 1, 1, 'F') === 'U' ? 1 : 0);
+      for (let r = 0; r < 3; r++) arr.push(get(-1, 1, r - 1, 'L') === 'U' ? 1 : 0);
+      return arr;
+    }
+
+    function rotateOllPatternCW(p) {
+      const n = new Array(21).fill(0);
+      n[0] = p[6]; n[1] = p[3]; n[2] = p[0];
+      n[3] = p[7]; n[4] = p[4]; n[5] = p[1];
+      n[6] = p[8]; n[7] = p[5]; n[8] = p[2];
+      n[12] = p[9]; n[13] = p[10]; n[14] = p[11];
+      n[17] = p[12]; n[16] = p[13]; n[15] = p[14];
+      n[18] = p[15]; n[19] = p[16]; n[20] = p[17];
+      n[11] = p[18]; n[10] = p[19]; n[9] = p[20];
+      return n;
+    }
+
+    function extractPllPattern(get) {
+      const arr = [];
+      for (let c = 0; c < 3; c++) arr.push(get(c - 1, 1, -1, 'B'));
+      for (let r = 0; r < 3; r++) arr.push(get(1, 1, r - 1, 'R'));
+      for (let c = 0; c < 3; c++) arr.push(get(c - 1, 1, 1, 'F'));
+      for (let r = 0; r < 3; r++) arr.push(get(-1, 1, r - 1, 'L'));
+      return arr;
+    }
+
+    function rotatePllPatternCW(p) {
+      const n = new Array(12);
+      n[3] = p[0]; n[4] = p[1]; n[5] = p[2];
+      n[8] = p[3]; n[7] = p[4]; n[6] = p[5];
+      n[9] = p[6]; n[10] = p[7]; n[11] = p[8];
+      n[2] = p[9]; n[1] = p[10]; n[0] = p[11];
+      return n;
+    }
+
+    function canonicalPllKey(arr) {
+      const map = {};
+      let nextCode = 0;
+      return arr.map(col => {
+        if (!col || col === 'G') return '_';
+        if (map[col] === undefined) map[col] = nextCode++;
+        return map[col];
+      }).join('');
+    }
+
+    const F2L_DB = S.find(s => s.id === 'f2l').a.map((item, idx) => {
+      const get = getVirtualStickers(item[1]);
+      let cornerSlot = 'DFR', cornerTwist = 0;
+      for (const sl of F2L_CORNER_SLOTS) {
+        const vals = sl.faces.map(f => get(sl.x, sl.y, sl.z, f));
+        if (vals.includes('D') && vals.includes('F') && vals.includes('R')) {
+          cornerSlot = sl.id;
+          cornerTwist = vals.indexOf('D');
+          break;
+        }
+      }
+      let edgeSlot = 'FR', edgeFlip = 0;
+      for (const sl of F2L_EDGE_SLOTS) {
+        const vals = sl.faces.map(f => get(sl.x, sl.y, sl.z, f));
+        if (vals.includes('F') && vals.includes('R')) {
+          edgeSlot = sl.id;
+          edgeFlip = vals.indexOf('F');
+          break;
+        }
+      }
+      return { secIdx: 2, idx, name: item[0], alg: item[1], cornerSlot, cornerTwist, edgeSlot, edgeFlip };
+    });
+
+    const OLL_DB = S.find(s => s.id === 'oll').a.map((item, idx) => {
+      const get = getVirtualStickers(item[1]);
+      const base = extractOllPattern(get);
+      const rots = [base];
+      for (let r = 1; r < 4; r++) rots.push(rotateOllPatternCW(rots[r - 1]));
+      return {
+        secIdx: 3, idx, name: item[0], alg: item[1],
+        keys: rots.map((p, rIdx) => ({ key: p.join(''), auf: ['', "U'", 'U2', 'U'][rIdx] }))
+      };
+    });
+
+    const PLL_DB = S.find(s => s.id === 'pll').a.map((item, idx) => {
+      const get = getVirtualStickers(item[1]);
+      const base = extractPllPattern(get);
+      const rots = [base];
+      for (let r = 1; r < 4; r++) rots.push(rotatePllPatternCW(rots[r - 1]));
+      return {
+        secIdx: 4, idx, name: item[0], alg: item[1],
+        keys: rots.map((p, rIdx) => ({ key: canonicalPllKey(p), auf: ['', "U'", 'U2', 'U'][rIdx] }))
+      };
+    });
+
+    let recTab = 'f2l';
+    let recF2lTool = 'corner';
+    let recF2lCorner = { slot: 'UFR', twist: 0 };
+    let recF2lEdge = { slot: 'UF', flip: 0 };
+    let recOllGrid = new Array(21).fill(0);
+    recOllGrid[4] = 1;
+    let recPllColor = 'F';
+    let recPllSide = new Array(12).fill('G');
+
+    function resetRecognizerState() {
+      if (recTab === 'f2l') {
+        recF2lCorner = { slot: 'UFR', twist: 0 };
+        recF2lEdge = { slot: 'UF', flip: 0 };
+      } else if (recTab === 'oll') {
+        recOllGrid = new Array(21).fill(0);
+        recOllGrid[4] = 1;
+      } else if (recTab === 'pll') {
+        recPllSide = new Array(12).fill('G');
+      }
+      renderRecognizer();
+    }
+
+    function findRecognizerMatch() {
+      if (recTab === 'f2l') {
+        const exact = F2L_DB.find(c =>
+          c.cornerSlot === recF2lCorner.slot &&
+          c.cornerTwist === recF2lCorner.twist &&
+          c.edgeSlot === recF2lEdge.slot &&
+          c.edgeFlip === recF2lEdge.flip
+        );
+        if (exact) return { item: exact, auf: '' };
+        if (recF2lCorner.slot === 'DFR' && recF2lCorner.twist === 0 && recF2lEdge.slot === 'FR' && recF2lEdge.flip === 0) {
+          return { solved: true };
+        }
+        return null;
+      }
+
+      if (recTab === 'oll') {
+        const userKey = recOllGrid.join('');
+        if (userKey === '111111111000000000000') return { solved: true };
+        for (const c of OLL_DB) {
+          const hit = c.keys.find(k => k.key === userKey);
+          if (hit) return { item: c, auf: hit.auf };
+        }
+        return null;
+      }
+
+      if (recTab === 'pll') {
+        if (recPllSide.includes('G')) return null;
+        const userKey = canonicalPllKey(recPllSide);
+        if (userKey === '000111222333') return { solved: true };
+        for (const c of PLL_DB) {
+          const hit = c.keys.find(k => k.key === userKey);
+          if (hit) return { item: c, auf: hit.auf };
+        }
+        return null;
+      }
+      return null;
+    }
+
+    function renderRecognizer() {
+      const t = I18N[lang];
+      $('rec-title').textContent = t.recTitle;
+      $('rec-reset-btn').textContent = t.recReset;
+      $('rec-close-btn').textContent = t.close;
+
+      document.querySelectorAll('.rec-tab-btn').forEach(btn => {
+        btn.classList.toggle('btn-accent', btn.dataset.recTab === recTab);
+      });
+
+      const toolsEl = $('rec-tools');
+      const wrapEl = $('rec-canvas-wrap');
+
+      if (recTab === 'f2l') {
+        $('rec-hint').textContent = t.recF2lHint;
+        toolsEl.innerHTML = `
+          <button data-f2l-tool="corner" class="${recF2lTool === 'corner' ? 'btn-accent' : 'btn-surface'} px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold">${t.recCornerTool}</button>
+          <button data-f2l-tool="edge" class="${recF2lTool === 'edge' ? 'btn-accent' : 'btn-surface'} px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold">${t.recEdgeTool}</button>
+        `;
+
+        const ox = 110, oy = 122, dx = 28, dy = 16, dz = 29;
+        const proj = (x, y, z) => [ox + (x - z) * dx, oy + (x + z) * dy - y * dz];
+
+        const stickerColor = (x, y, z, face) => {
+          const cSlot = F2L_CORNER_SLOTS.find(s => s.id === recF2lCorner.slot);
+          if (cSlot && cSlot.x === x && cSlot.y === y && cSlot.z === z) {
+            const idx = cSlot.faces.indexOf(face);
+            if (idx !== -1) {
+              const cols = ['D', 'R', 'F'];
+              return cols[(idx - recF2lCorner.twist + 3) % 3];
+            }
+          }
+          const eSlot = F2L_EDGE_SLOTS.find(s => s.id === recF2lEdge.slot);
+          if (eSlot && eSlot.x === x && eSlot.y === y && eSlot.z === z) {
+            const idx = eSlot.faces.indexOf(face);
+            if (idx !== -1) {
+              const cols = ['F', 'R'];
+              return cols[(idx - recF2lEdge.flip + 2) % 2];
+            }
+          }
+          if (y <= 0 && !(x === 1 && z === 1)) {
+            if (face === 'F' && z === 1) return 'F';
+            if (face === 'R' && x === 1) return 'R';
+          }
+          return 'G';
+        };
+
+        const getSlotAttr = (x, y, z) => {
+          const cSlot = F2L_CORNER_SLOTS.find(s => s.x === x && s.y === y && s.z === z);
+          if (cSlot) return `data-f2l-slot="corner:${cSlot.id}"`;
+          const eSlot = F2L_EDGE_SLOTS.find(s => s.x === x && s.y === y && s.z === z);
+          if (eSlot) return `data-f2l-slot="edge:${eSlot.id}"`;
+          return '';
+        };
+
+        const poly = (pts, col, attr = '') =>
+          `<polygon ${attr} class="${attr ? 'sticker-btn' : ''}" points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${HEX_MAP[col] || '#3f3f46'}" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>`;
+
+        let shapes = '';
+        for (let x = -1; x <= 1; x++) {
+          for (let z = -1; z <= 1; z++) {
+            shapes += poly([
+              proj(x - 0.5, 1.5, z - 0.5),
+              proj(x + 0.5, 1.5, z - 0.5),
+              proj(x + 0.5, 1.5, z + 0.5),
+              proj(x - 0.5, 1.5, z + 0.5)
+            ], stickerColor(x, 1, z, 'U'), getSlotAttr(x, 1, z));
+          }
+        }
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            shapes += poly([
+              proj(x - 0.5, y + 0.5, 1.5),
+              proj(x + 0.5, y + 0.5, 1.5),
+              proj(x + 0.5, y - 0.5, 1.5),
+              proj(x - 0.5, y - 0.5, 1.5)
+            ], stickerColor(x, y, 1, 'F'), getSlotAttr(x, y, 1));
+          }
+        }
+        for (let z = -1; z <= 1; z++) {
+          for (let y = -1; y <= 1; y++) {
+            shapes += poly([
+              proj(1.5, y + 0.5, z + 0.5),
+              proj(1.5, y + 0.5, z - 0.5),
+              proj(1.5, y - 0.5, z - 0.5),
+              proj(1.5, y - 0.5, z + 0.5)
+            ], stickerColor(1, y, z, 'R'), getSlotAttr(1, y, z));
+          }
+        }
+
+        const slotOutline = [
+          proj(0.5, 0.5, 1.5), proj(1.5, 0.5, 1.5), proj(1.5, 0.5, 0.5),
+          proj(1.5, -1.5, 0.5), proj(1.5, -1.5, 1.5), proj(0.5, -1.5, 1.5)
+        ].map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+        shapes += `<polygon points="${slotOutline}" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>`;
+
+        wrapEl.innerHTML = `<svg viewBox="0 0 220 215" class="w-52 h-52 sm:w-56 sm:h-56 select-none">${shapes}</svg>`;
+      }
+
+      if (recTab === 'oll') {
+        $('rec-hint').textContent = t.recOllHint;
+        toolsEl.innerHTML = '';
+
+        const pad = 34, cell = 44, gap = 4;
+        let els = '';
+
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const idx = r * 3 + c;
+            const isYellow = recOllGrid[idx] === 1;
+            const px = pad + c * (cell + gap);
+            const py = pad + r * (cell + gap);
+            const isCenter = idx === 4;
+            els += `<rect ${isCenter ? '' : `data-oll-idx="${idx}"`} class="${isCenter ? '' : 'sticker-btn'}" x="${px}" y="${py}" width="${cell}" height="${cell}" rx="7" fill="${isYellow ? HEX_MAP.U : '#3f3f46'}" stroke="#18181b" stroke-width="2"/>`;
+          }
+        }
+        for (let c = 0; c < 3; c++) {
+          const idx = 9 + c;
+          const isYellow = recOllGrid[idx] === 1;
+          els += `<rect data-oll-idx="${idx}" class="sticker-btn" x="${pad + c * (cell + gap)}" y="12" width="${cell}" height="15" rx="5" fill="${isYellow ? HEX_MAP.U : '#27272a'}" stroke="#18181b" stroke-width="1.6"/>`;
+        }
+        for (let r = 0; r < 3; r++) {
+          const idx = 12 + r;
+          const isYellow = recOllGrid[idx] === 1;
+          els += `<rect data-oll-idx="${idx}" class="sticker-btn" x="181" y="${pad + r * (cell + gap)}" width="15" height="${cell}" rx="5" fill="${isYellow ? HEX_MAP.U : '#27272a'}" stroke="#18181b" stroke-width="1.6"/>`;
+        }
+        for (let c = 0; c < 3; c++) {
+          const idx = 15 + c;
+          const isYellow = recOllGrid[idx] === 1;
+          els += `<rect data-oll-idx="${idx}" class="sticker-btn" x="${pad + c * (cell + gap)}" y="181" width="${cell}" height="15" rx="5" fill="${isYellow ? HEX_MAP.U : '#27272a'}" stroke="#18181b" stroke-width="1.6"/>`;
+        }
+        for (let r = 0; r < 3; r++) {
+          const idx = 18 + r;
+          const isYellow = recOllGrid[idx] === 1;
+          els += `<rect data-oll-idx="${idx}" class="sticker-btn" x="12" y="${pad + r * (cell + gap)}" width="15" height="${cell}" rx="5" fill="${isYellow ? HEX_MAP.U : '#27272a'}" stroke="#18181b" stroke-width="1.6"/>`;
+        }
+
+        wrapEl.innerHTML = `<svg viewBox="0 0 208 208" class="w-52 h-52 sm:w-56 sm:h-56 select-none">${els}</svg>`;
+      }
+
+      if (recTab === 'pll') {
+        $('rec-hint').textContent = t.recPllHint;
+        const swatches = [
+          { code: 'F', hex: HEX_MAP.F },
+          { code: 'R', hex: HEX_MAP.R },
+          { code: 'B', hex: HEX_MAP.B },
+          { code: 'L', hex: HEX_MAP.L }
+        ];
+        toolsEl.innerHTML = swatches.map(sw => `
+          <button data-pll-color="${sw.code}" class="color-swatch ${recPllColor === sw.code ? 'active' : ''}" style="background:${sw.hex}" aria-label="${sw.code}"></button>
+        `).join('');
+
+        const pad = 34, cell = 44, gap = 4;
+        let els = '';
+
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const px = pad + c * (cell + gap);
+            const py = pad + r * (cell + gap);
+            els += `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" rx="7" fill="${HEX_MAP.U}" stroke="#18181b" stroke-width="2"/>`;
+          }
+        }
+        for (let c = 0; c < 3; c++) {
+          const idx = c;
+          els += `<rect data-pll-idx="${idx}" class="sticker-btn" x="${pad + c * (cell + gap)}" y="11" width="${cell}" height="16" rx="5" fill="${HEX_MAP[recPllSide[idx]]}" stroke="#18181b" stroke-width="1.8"/>`;
+        }
+        for (let r = 0; r < 3; r++) {
+          const idx = 3 + r;
+          els += `<rect data-pll-idx="${idx}" class="sticker-btn" x="181" y="${pad + r * (cell + gap)}" width="16" height="${cell}" rx="5" fill="${HEX_MAP[recPllSide[idx]]}" stroke="#18181b" stroke-width="1.8"/>`;
+        }
+        for (let c = 0; c < 3; c++) {
+          const idx = 6 + c;
+          els += `<rect data-pll-idx="${idx}" class="sticker-btn" x="${pad + c * (cell + gap)}" y="181" width="${cell}" height="16" rx="5" fill="${HEX_MAP[recPllSide[idx]]}" stroke="#18181b" stroke-width="1.8"/>`;
+        }
+        for (let r = 0; r < 3; r++) {
+          const idx = 9 + r;
+          els += `<rect data-pll-idx="${idx}" class="sticker-btn" x="11" y="${pad + r * (cell + gap)}" width="16" height="${cell}" rx="5" fill="${HEX_MAP[recPllSide[idx]]}" stroke="#18181b" stroke-width="1.8"/>`;
+        }
+
+        wrapEl.innerHTML = `<svg viewBox="0 0 208 208" class="w-52 h-52 sm:w-56 sm:h-56 select-none">${els}</svg>`;
+      }
+
+      const match = findRecognizerMatch();
+      const resBox = $('rec-result-box');
+      if (!match) {
+        resBox.innerHTML = `<div class="p-3 rounded-2xl card-surface text-xs text-center opacity-75" style="color: var(--mu)">${t.recNotFound}</div>`;
+      } else if (match.solved) {
+        resBox.innerHTML = `<div class="p-3 rounded-2xl card-surface text-sm font-bold text-center text-green-600 dark:text-green-400">Уже собрано!</div>`;
+      } else {
+        const { item, auf } = match;
+        const fTitle = getFormulaTitle(item.secIdx, item.idx);
+        const fullAlg = auf ? `(${auf}) ${item.alg}` : item.alg;
+        resBox.innerHTML = `
+          <div class="p-3 rounded-2xl card-surface flex items-center justify-between gap-2 border-green-500/50">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <b class="text-sm sm:text-base">${fTitle}</b>
+                ${auf ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">AUF: ${pr(auf)}</span>` : ''}
+              </div>
+              <code class="block text-xs sm:text-sm font-mono break-words mt-0.5" style="color: var(--ac)">${pr(fullAlg)}</code>
+            </div>
+            <button id="rec-launch-demo" data-sec="${item.secIdx}" data-idx="${item.idx}" class="btn-accent px-3 py-2 rounded-xl text-xs font-bold shrink-0">${t.recOpen3D}</button>
+          </div>
+        `;
+      }
+    }
+
+    $('open-recognizer-btn').onclick = () => {
+      const activeSecId = S[cur]?.id;
+      if (activeSecId === 'oll') recTab = 'oll';
+      else if (activeSecId === 'pll') recTab = 'pll';
+      else recTab = 'f2l';
+      $('rec-modal').classList.remove('hidden');
+      $('rec-modal').classList.add('flex');
+      renderRecognizer();
+    };
+
+    const closeRecognizer = () => {
+      $('rec-modal').classList.add('hidden');
+      $('rec-modal').classList.remove('flex');
+    };
+    $('rec-close-top').onclick = closeRecognizer;
+    $('rec-close-btn').onclick = closeRecognizer;
+    $('rec-reset-btn').onclick = () => {
+      triggerFeedback('turn');
+      resetRecognizerState();
+    };
+    $('rec-modal').onclick = e => {
+      if (e.target.id === 'rec-modal') closeRecognizer();
+    };
+
+    document.querySelectorAll('.rec-tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        recTab = btn.dataset.recTab;
+        triggerFeedback('turn');
+        renderRecognizer();
+      };
+    });
+
+    $('rec-tools').onclick = e => {
+      const f2lBtn = e.target.closest('[data-f2l-tool]');
+      if (f2lBtn) {
+        recF2lTool = f2lBtn.dataset.f2lTool;
+        triggerFeedback('turn');
+        renderRecognizer();
+        return;
+      }
+      const pllBtn = e.target.closest('[data-pll-color]');
+      if (pllBtn) {
+        recPllColor = pllBtn.dataset.pllColor;
+        triggerFeedback('turn');
+        renderRecognizer();
+      }
+    };
+
+    $('rec-canvas-wrap').onclick = e => {
+      const f2lEl = e.target.closest('[data-f2l-slot]');
+      if (f2lEl && recTab === 'f2l') {
+        const [type, slotId] = f2lEl.dataset.f2lSlot.split(':');
+        triggerFeedback('turn');
+        if (type === 'corner') {
+          recF2lTool = 'corner';
+          if (recF2lCorner.slot === slotId) {
+            recF2lCorner.twist = (recF2lCorner.twist + 1) % 3;
+          } else {
+            recF2lCorner = { slot: slotId, twist: 0 };
+          }
+        } else if (type === 'edge') {
+          recF2lTool = 'edge';
+          if (recF2lEdge.slot === slotId) {
+            recF2lEdge.flip = (recF2lEdge.flip + 1) % 2;
+          } else {
+            recF2lEdge = { slot: slotId, flip: 0 };
+          }
+        }
+        renderRecognizer();
+        return;
+      }
+
+      const ollEl = e.target.closest('[data-oll-idx]');
+      if (ollEl && recTab === 'oll') {
+        const idx = +ollEl.dataset.ollIdx;
+        recOllGrid[idx] = recOllGrid[idx] ? 0 : 1;
+        triggerFeedback('turn');
+        renderRecognizer();
+        return;
+      }
+
+      const pllEl = e.target.closest('[data-pll-idx]');
+      if (pllEl && recTab === 'pll') {
+        const idx = +pllEl.dataset.pllIdx;
+        recPllSide[idx] = recPllSide[idx] === recPllColor ? 'G' : recPllColor;
+        triggerFeedback('turn');
+        renderRecognizer();
+      }
+    };
+
+    $('rec-result-box').onclick = e => {
+      const btn = e.target.closest('#rec-launch-demo');
+      if (!btn) return;
+      const sIdx = +btn.dataset.sec;
+      const j = +btn.dataset.idx;
+      const a = S[sIdx].a[j];
+      const key = getFormulaKey(sIdx, j);
+      closeRecognizer();
+      show(sIdx, true);
+      currentModalTitle = getFormulaTitle(sIdx, j);
+      currentModalAlg = a[1];
+      currentModalTip = getFormulaTip(sIdx, j);
+      demo(currentModalTitle, currentModalAlg, key, currentModalTip);
+    };
+
     // ----------------- СОСТОЯНИЕ И ОБЛАЧНОЕ СОХРАНЕНИЕ -----------------
     let lang = 'ru';
     let cur = 0;
@@ -1357,7 +1944,7 @@
     let moveHistory = "";
     let searchQuery = "";
     let onlyUnlearned = false;
-    let activeMode = 'learn'; // 'learn' | 'timer'
+    let activeMode = 'learn';
 
     let currentModalKey = null;
     let currentModalTitle = "";
@@ -1366,10 +1953,9 @@
 
     let D = null, A = "", toks = [], pos = 0, auto = 0;
 
-    // ----------------- СОСТОЯНИЕ И ЛОГИКА WCA ТАЙМЕРА -----------------
     let currentScramble = generateWCAScramble();
-    let solves = []; // [{ id, time, scramble, date }]
-    let timerState = 'idle'; // 'idle' | 'holding' | 'ready' | 'running'
+    let solves = [];
+    let timerState = 'idle';
     let holdTimeout = null;
     let timerStart = 0;
     let timerRaf = null;
@@ -1386,7 +1972,6 @@
     function calcAoN(n) {
       if (solves.length < n) return null;
       const slice = solves.slice(0, n).map(s => s.time).sort((a, b) => a - b);
-      // Отбрасываем лучший и худший результат по правилам WCA
       const trimmed = slice.slice(1, -1);
       return trimmed.reduce((sum, v) => sum + v, 0) / trimmed.length;
     }
@@ -1491,7 +2076,6 @@
       saveState();
     }
 
-    // Инициализация главного кубика
     const P = new Cube($('c1'));
     P.onTurnSound = () => triggerFeedback('turn');
     const mv = ["U", "D", "L", "R", "F", "B"];
@@ -1499,31 +2083,93 @@
       .map(m => `<button class="btn-surface py-2.5 rounded-xl font-mono font-semibold text-sm" data-m="${m}">${pr(m)}</button>`)
       .join('');
 
-    // Инициализация Firebase / Firestore
     let db = null, auth = null, currentUser = null, userDocRef = null;
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const tgUserId = tg?.initDataUnsafe?.user?.id ? `tg_${tg.initDataUnsafe.user.id}` : 'local';
+    const LOCAL_KEY = `rubiks_cfop_state_${tgUserId}`;
 
     let saveTimer = null;
     let isSaving = false;
 
+    function buildPayload() {
+      return {
+        learned: learnedMap,
+        activeTab: cur,
+        lang: lang,
+        sound: soundEnabled,
+        speed: +$('sp').value,
+        cubeHistory: moveHistory,
+        solves: solves,
+        updatedAt: Date.now()
+      };
+    }
+
+    function applyLoadedData(data) {
+      if (!data || typeof data !== 'object') return;
+      if (data.lang && I18N[data.lang]) {
+        lang = data.lang;
+        document.documentElement.lang = lang;
+      }
+      if (typeof data.sound === 'boolean') {
+        soundEnabled = data.sound;
+        $('sound-icon').textContent = soundEnabled ? I18N[lang].soundBtn : 'Off';
+      }
+      if (data.learned && typeof data.learned === 'object') {
+        learnedMap = data.learned;
+      }
+      if (Array.isArray(data.solves)) {
+        solves = data.solves;
+      }
+      if (typeof data.speed === 'number') {
+        $('sp').value = data.speed;
+      }
+      if (typeof data.cubeHistory === 'string' && data.cubeHistory !== moveHistory) {
+        moveHistory = data.cubeHistory;
+        P.build();
+        if (moveHistory) P.now(moveHistory);
+      }
+      if (typeof data.activeTab === 'number' && S[data.activeTab]) {
+        cur = data.activeTab;
+      }
+      applyLanguage();
+      renderTimerStats();
+      updateModalCheckUI();
+    }
+
     function saveState() {
+      const payload = buildPayload();
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(payload));
+      } catch (_) {}
+
+      if (tg?.CloudStorage) {
+        try {
+          tg.CloudStorage.setItem('cfop_learned', JSON.stringify(learnedMap));
+          const compactSolves = solves.slice(0, 60).map(s => ({
+            id: s.id,
+            time: s.time,
+            scramble: s.scramble
+          }));
+          tg.CloudStorage.setItem('cfop_solves', JSON.stringify(compactSolves));
+          tg.CloudStorage.setItem('cfop_prefs', JSON.stringify({
+            lang,
+            sound: soundEnabled,
+            activeTab: cur,
+            speed: +$('sp').value
+          }));
+        } catch (e) {
+          console.error("TG CloudStorage save error:", e);
+        }
+      }
+
       if (!currentUser || !userDocRef) return;
       isSaving = true;
       clearTimeout(saveTimer);
       saveTimer = setTimeout(async () => {
         try {
-          await setDoc(userDocRef, {
-            learned: learnedMap,
-            activeTab: cur,
-            lang: lang,
-            sound: soundEnabled,
-            speed: +$('sp').value,
-            cubeHistory: moveHistory,
-            solves: solves,
-            updatedAt: Date.now()
-          });
+          await setDoc(userDocRef, payload);
         } catch (e) {
-          console.error("Save error:", e);
+          console.error("Firestore save error:", e);
         } finally {
           setTimeout(() => { isSaving = false; }, 350);
         }
@@ -1532,8 +2178,33 @@
 
     async function initCloudStorage() {
       try {
+        const rawLocal = localStorage.getItem(LOCAL_KEY);
+        if (rawLocal) applyLoadedData(JSON.parse(rawLocal));
+      } catch (_) {}
+
+      if (tg?.CloudStorage) {
+        try {
+          tg.CloudStorage.getItems(['cfop_learned', 'cfop_solves', 'cfop_prefs'], (err, vals) => {
+            if (!err && vals) {
+              const tgData = {};
+              if (vals.cfop_learned) {
+                try { tgData.learned = JSON.parse(vals.cfop_learned); } catch (_) {}
+              }
+              if (vals.cfop_solves) {
+                try { tgData.solves = JSON.parse(vals.cfop_solves); } catch (_) {}
+              }
+              if (vals.cfop_prefs) {
+                try { Object.assign(tgData, JSON.parse(vals.cfop_prefs)); } catch (_) {}
+              }
+              applyLoadedData(tgData);
+            }
+          });
+        } catch (_) {}
+      }
+
+      try {
         if (typeof __firebase_config === 'undefined') {
-          setTimeout(hideLoader, 900);
+          setTimeout(hideLoader, 750);
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
@@ -1550,47 +2221,17 @@
         onAuthStateChanged(auth, (user) => {
           if (!user) return;
           currentUser = user;
-          userDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'cfop_progress', 'state');
+          const uidKey = tg?.initDataUnsafe?.user?.id ? `tg_${tg.initDataUnsafe.user.id}` : user.uid;
+          userDocRef = doc(db, 'artifacts', appId, 'users', uidKey, 'cfop_progress', 'state');
 
           let initialDone = false;
           onSnapshot(userDocRef, (snap) => {
             if (!initialDone) {
               initialDone = true;
-              setTimeout(hideLoader, 650);
+              setTimeout(hideLoader, 600);
             }
             if (!snap.exists() || isSaving) return;
-            const data = snap.data();
-
-            if (data.lang && I18N[data.lang]) {
-              lang = data.lang;
-              document.documentElement.lang = lang;
-            }
-            if (typeof data.sound === 'boolean') {
-              soundEnabled = data.sound;
-              $('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
-            }
-            if (data.learned && typeof data.learned === 'object') {
-              learnedMap = data.learned;
-            } else {
-              learnedMap = {};
-            }
-            if (Array.isArray(data.solves)) {
-              solves = data.solves;
-            }
-            if (typeof data.speed === 'number') {
-              $('sp').value = data.speed;
-            }
-            if (typeof data.cubeHistory === 'string' && data.cubeHistory !== moveHistory) {
-              moveHistory = data.cubeHistory;
-              P.build();
-              if (moveHistory) P.now(moveHistory);
-            }
-            if (typeof data.activeTab === 'number' && S[data.activeTab]) {
-              cur = data.activeTab;
-            }
-            applyLanguage();
-            renderTimerStats();
-            updateModalCheckUI();
+            applyLoadedData(snap.data());
           }, (err) => {
             console.error("Snapshot error:", err);
             hideLoader();
@@ -1598,11 +2239,10 @@
         });
       } catch (err) {
         console.error("Cloud init error:", err);
-        setTimeout(hideLoader, 800);
+        setTimeout(hideLoader, 750);
       }
     }
 
-    // ----------------- ЛОКАЛИЗАЦИЯ И РЕНДЕР UI -----------------
     function getFormulaTitle(secIdx, itemIdx) {
       const t = I18N[lang];
       const rawName = S[secIdx].a[itemIdx][0];
@@ -1632,6 +2272,7 @@
       $('history-title').textContent = t.historyTitle;
       $('clear-solves-btn').textContent = t.clearSolves;
       $('formula-search').placeholder = t.searchPlaceholder;
+      $('recognizer-btn-lbl').textContent = t.recognizerBtn;
       $('filter-unlearned').textContent = onlyUnlearned ? t.filterAll : t.filterUnlearned;
       $('subtitle-info').textContent = t.subtitle;
       $('sc').textContent = t.scramble;
@@ -1640,6 +2281,7 @@
       $('modal-chk-lbl').textContent = t.learned;
       $('speed-lbl').textContent = t.speed;
       $('x').textContent = t.close;
+      $('sound-icon').textContent = soundEnabled ? t.soundBtn : 'Off';
 
       [...$('lang-switch').querySelectorAll('button')].forEach(btn => {
         if (btn.dataset.lang === lang) {
@@ -1658,7 +2300,7 @@
 
     $('sound-toggle').onclick = () => {
       soundEnabled = !soundEnabled;
-      $('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      $('sound-icon').textContent = soundEnabled ? I18N[lang].soundBtn : 'Off';
       if (soundEnabled) triggerFeedback('turn');
       saveState();
     };
@@ -1684,7 +2326,6 @@
     $('mode-learn-btn').onclick = () => switchMode('learn');
     $('mode-timer-btn').onclick = () => switchMode('timer');
 
-    // События WCA таймера (мышь / тач / пробел)
     const tPad = $('timer-pad');
     tPad.addEventListener('pointerdown', e => {
       if (e.button !== undefined && e.button !== 0) return;
@@ -1736,7 +2377,6 @@
       saveState();
     };
 
-    // Поиск и фильтрация
     $('formula-search').oninput = e => {
       searchQuery = e.target.value.trim().toLowerCase();
       $('clear-search').classList.toggle('hidden', !searchQuery);
@@ -1797,13 +2437,12 @@
         const isAllDone = secDone === s.a.length && s.a.length > 0;
         return `<button class="${j === i ? 'btn-accent' : 'btn-surface'} shrink-0 whitespace-nowrap px-3 py-2 rounded-xl font-medium text-xs sm:text-sm flex items-center justify-center gap-1.5" data-i="${j}">
           <span>${t.tabs[j].n}</span>
-          ${isAllDone ? '<span class="text-xs">✓</span>' : ''}
+          ${isAllDone ? '<span class="text-xs">OK</span>' : ''}
         </button>`;
       }).join('');
 
       $('inf').textContent = t.tabs[i].d;
 
-      // Если есть поисковый запрос — ищем по всем разделам сразу, иначе показываем текущую вкладку
       let itemsToRender = [];
       if (searchQuery) {
         S.forEach((sec, sIdx) => {
@@ -1890,7 +2529,6 @@
       }
     };
 
-    // ----------------- УПРАВЛЕНИЕ ГЛАВНЫМ КУБИКОМ -----------------
     function recordMove(seq) {
       moveHistory = (moveHistory + " " + seq).trim();
       const tokens = parse(moveHistory);
@@ -1925,7 +2563,6 @@
     $('vw').onclick = () => P.root.quaternion.identity();
 
     addEventListener('keydown', e => {
-      // Управление WCA таймером по пробелу
       if (activeMode === 'timer' && e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
         e.preventDefault();
         if (!e.repeat) startTimerHold();
@@ -1933,7 +2570,7 @@
       }
       if (document.activeElement.tagName === 'INPUT') return;
       const k = e.key.toUpperCase();
-      if (e.key.length === 1 && 'UDLRFB'.includes(k) && !e.metaKey && !e.ctrlKey && $('m').classList.contains('hidden')) {
+      if (e.key.length === 1 && 'UDLRFB'.includes(k) && !e.metaKey && !e.ctrlKey && $('m').classList.contains('hidden') && $('rec-modal').classList.contains('hidden')) {
         const m = k + (e.shiftKey ? "'" : "");
         P.go(m);
         recordMove(m);
@@ -1947,7 +2584,6 @@
       }
     });
 
-    // ----------------- МОДАЛЬНОЕ ОКНО С АНИМАЦИЕЙ ФОРМУЛЫ -----------------
     function updateModalCheckUI() {
       if (!currentModalKey) return;
       const isDone = !!learnedMap[currentModalKey];
@@ -1999,7 +2635,7 @@
 
     function mk() {
       [...$('nt').children].forEach((s, i) => s.className = i === pos - 1 ? 'cur' : '');
-      $('pl').textContent = auto ? '⏸' : '▶';
+      $('pl').textContent = auto ? '||' : '>';
     }
 
     function fw() {
@@ -2052,7 +2688,6 @@
     $('x').onclick = cls;
     $('m').onclick = e => { if (e.target.id === 'm') cls(); };
 
-    // Первоначальная отрисовка и запуск загрузки из облака
     applyLanguage();
     initCloudStorage();
   </script>
